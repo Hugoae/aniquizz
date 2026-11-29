@@ -31,6 +31,7 @@ import { toRevealSong } from './matchEngineReveal';
 import { abortStart, emptyPlaylistMessage, scheduleBuildNotices } from './matchEngineStart';
 import { GUESS_END_GRACE_MS, START_BUFFER_MS } from './matchEngineTimers';
 import { finishRace } from './raceEngineFinish';
+import { simulateRaceRemainder } from './testMatchFinish';
 import {
   boardPayload,
   buildReveal,
@@ -432,6 +433,19 @@ export class RaceEngine implements RoomMatchEngine {
     if (!lane || lane.isDone) return;
     lane.removed = true;
     this.finishLane(lane);
+  }
+
+  async finishTest(): Promise<boolean> {
+    if (this.room.settings.testMatch !== true) return false;
+    if (this.finishing || this.finishStarted || this.playlist.length === 0) return false;
+    if (this.introTimer) clearTimeout(this.introTimer);
+    if (this.readyTimer) clearTimeout(this.readyTimer);
+    this.introTimer = null;
+    this.readyTimer = null;
+    this.cancelled = true;
+    simulateRaceRemainder(this);
+    await finishRace(this);
+    return true;
   }
 
   cancel(): void {

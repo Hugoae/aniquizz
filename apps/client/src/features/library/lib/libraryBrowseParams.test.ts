@@ -104,6 +104,8 @@ describe('parse helpers', () => {
   it('falls back invalid page to 1', () => {
     expect(parsePage('3')).toBe(3);
     expect(parsePage('0')).toBe(1);
+    expect(parsePage('1.5')).toBe(1);
+    expect(parsePage('1001')).toBe(1);
     expect(parsePage('nope')).toBe(1);
   });
 });

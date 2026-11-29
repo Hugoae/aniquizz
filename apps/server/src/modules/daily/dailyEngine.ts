@@ -169,9 +169,11 @@ class DailyEngine {
     };
     this.runs.set(userId, run);
     markDailyRunLive(userId, true);
+    // Persist the open clip before the client hears it. A later delete must not
+    // land between the event and this write, or the next action sees a missing row.
+    await this.checkpoint(run);
     this.arm(run);
     this.emitRound(run);
-    await this.checkpoint(run);
   }
 
   private arm(run: LiveRun): void {
@@ -234,9 +236,9 @@ class DailyEngine {
     run.draft = null;
     run.revealUntil = null;
     run.phaseStartedAt = now;
+    await this.checkpoint(run);
     this.arm(run);
     this.emitRound(run);
-    await this.checkpoint(run);
   }
 
   private async forfeitNow(userId: string, attemptId: string, socket: TypedSocket): Promise<void> {

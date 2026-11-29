@@ -1,153 +1,21 @@
 import { prisma, type Prisma } from '@aniquizz/database';
-import type {
-  LibraryAnimeGroup,
-  LibraryBrowseParams,
-  LibraryFranchiseGroup,
-  LibrarySong,
-  LibrarySort,
-  LibraryTreeResponse,
-} from '@aniquizz/shared';
-import { capNestedSongs } from '@aniquizz/shared';
+import type { LibraryBrowseParams, LibrarySort, LibraryTreeResponse } from '@aniquizz/shared';
 import { logger } from '../../utils/logger';
-import { browseSongsByLikedRecent } from './libraryBrowse';
+import { buildFranchiseGroupsBatch, ORPHAN_FRANCHISE_LABEL } from './libraryFranchiseGroups';
+import { browseLibrarySearchTree } from './librarySearchTree';
 import {
   MAX_PAGE_SIZE,
-  animeBrowseSelect,
-  animeOrderBy,
   applyDiscoveredToGroups,
   applyLikedToGroups,
   buildSongFilter,
-  countSongsByAnimeId,
   emptyLibraryTreeResponse,
-  mapLibrarySong,
-  mapRowsWithUserFlags,
-  orderByForSort,
   resolveUserSongFlags,
   shouldReturnEmptyPersonalBrowse,
-  songSelect,
 } from './librarySongQuery';
 
 const TREE_PAGE_SIZE = 20;
-const SEARCH_PAGE_SIZE = 24;
-const ORPHAN_FRANCHISE_LABEL = 'Sans franchise';
 
 type FranchiseRow = { id: number; name: string; genres: string[] };
-
-const countSongsInGroup = (group: LibraryFranchiseGroup): number =>
-  group.animes.reduce((sum, a) => sum + a.songCount, 0);
-
-const groupSongsIntoTree = (songs: LibrarySong[]): LibraryFranchiseGroup[] => {
-  const franchiseMap = new Map<string, LibraryFranchiseGroup>();
-
-  for (const song of songs) {
-    const fKey = song.franchise ? String(song.franchise.id) : 'orphan';
-    let group = franchiseMap.get(fKey);
-    if (!group) {
-      group = {
-        id: song.franchise?.id ?? null,
-        name: song.franchise?.name ?? ORPHAN_FRANCHISE_LABEL,
-        genres: song.franchise?.genres ?? [],
-        animes: [],
-        songCount: 0,
-      };
-      franchiseMap.set(fKey, group);
-    }
-
-    let animeGroup = group.animes.find((a) => a.id === song.anime.id);
-    if (!animeGroup) {
-      animeGroup = {
-        id: song.anime.id,
-        name: song.anime.name,
-        coverImage: song.anime.coverImage,
-        coverColor: song.anime.coverColor,
-        seasonYear: song.anime.seasonYear,
-        format: song.anime.format,
-        siteUrl: song.anime.siteUrl,
-        popularity: song.anime.popularity,
-        songs: [],
-        songCount: 0,
-      };
-      group.animes.push(animeGroup);
-    }
-    animeGroup.songs.push(song);
-  }
-
-  return [...franchiseMap.values()].map((group) => {
-    group.animes = group.animes.map((anime) => {
-      const capped = capNestedSongs(anime.songs);
-      return { ...anime, songs: capped.songs, songCount: capped.songCount };
-    });
-    group.songCount = countSongsInGroup(group);
-    return group;
-  });
-};
-
-const browseLibrarySearchTree = async (
-  opts: LibraryBrowseParams,
-  userId?: string | null,
-): Promise<LibraryTreeResponse> => {
-  const page = Math.max(1, Math.floor(opts.page ?? 1));
-  const pageSize = Math.min(
-    Math.max(1, Math.floor(opts.pageSize ?? SEARCH_PAGE_SIZE)),
-    MAX_PAGE_SIZE,
-  );
-  const sort = opts.sort ?? 'franchise';
-
-  if (sort === 'liked_recent') {
-    if (!userId) {
-      return emptyLibraryTreeResponse(page, pageSize, 'search');
-    }
-    const flat = await browseSongsByLikedRecent(opts, userId, page, pageSize);
-    return {
-      groups: groupSongsIntoTree(flat.songs),
-      pagination: flat.pagination,
-      totalSongs: flat.pagination.totalItems,
-      view: 'search',
-    };
-  }
-
-  const where = await buildSongFilter(opts, userId);
-
-  const [totalSongs, rows] = await Promise.all([
-    prisma.song.count({ where }),
-    prisma.song.findMany({
-      where,
-      orderBy: orderByForSort(sort),
-      skip: (page - 1) * pageSize,
-      take: pageSize,
-      select: songSelect,
-    }),
-  ]);
-
-  let discovered = new Set<number>();
-  let liked = new Set<number>();
-  if (userId && rows.length) {
-    try {
-      const flags = await resolveUserSongFlags(
-        userId,
-        rows.map((r) => r.id),
-      );
-      discovered = flags.discovered;
-      liked = flags.liked;
-    } catch (e) {
-      logger.warn('[Library] Failed to resolve user song flags for search tree', 'Library', e);
-    }
-  }
-
-  const groups = groupSongsIntoTree(mapRowsWithUserFlags(rows, discovered, liked));
-
-  return {
-    groups,
-    view: 'search',
-    totalSongs,
-    pagination: {
-      page,
-      pageSize,
-      totalItems: totalSongs,
-      totalPages: Math.max(1, Math.ceil(totalSongs / pageSize)),
-    },
-  };
-};
 
 const franchiseOrderBy = (sort: LibrarySort): Prisma.FranchiseOrderByWithRelationInput => {
   if (sort === 'franchise_desc') return { name: 'desc' };
@@ -222,88 +90,6 @@ const fetchFranchiseSlice = async (
   });
 };
 
-const buildFranchiseGroupsBatch = async (
-  franchiseRows: FranchiseRow[],
-  includeOrphan: boolean,
-  songFilter: Prisma.SongWhereInput,
-  sort: LibrarySort,
-  discovered: Set<number>,
-): Promise<LibraryFranchiseGroup[]> => {
-  const franchiseIds = franchiseRows.map((f) => f.id);
-  const animeOr: Prisma.AnimeWhereInput[] = [];
-  if (franchiseIds.length) animeOr.push({ franchiseId: { in: franchiseIds } });
-  if (includeOrphan) animeOr.push({ franchiseId: null });
-  if (!animeOr.length) return [];
-
-  const animes = await prisma.anime.findMany({
-    where: { OR: animeOr, songs: { some: songFilter } },
-    orderBy: animeOrderBy(sort),
-    select: animeBrowseSelect(songFilter),
-  });
-  if (!animes.length) return [];
-
-  const songCountByAnime = await countSongsByAnimeId(
-    animes.map((anime) => anime.id),
-    songFilter,
-  );
-
-  const animesByFranchise = new Map<number | 'orphan', LibraryAnimeGroup[]>();
-  for (const anime of animes) {
-    const animeSongs = anime.songs.map((row) => mapLibrarySong(row, discovered.has(row.id)));
-    if (!animeSongs.length) continue;
-    const key: number | 'orphan' = anime.franchiseId ?? 'orphan';
-    const group: LibraryAnimeGroup = {
-      id: anime.id,
-      name: anime.name,
-      coverImage: anime.coverImage,
-      coverColor: anime.coverColor,
-      seasonYear: anime.seasonYear,
-      format: anime.format,
-      siteUrl: anime.siteUrl,
-      popularity: anime.popularity,
-      songs: animeSongs,
-      songCount: songCountByAnime.get(anime.id) ?? animeSongs.length,
-    };
-    const list = animesByFranchise.get(key) ?? [];
-    list.push(group);
-    animesByFranchise.set(key, list);
-  }
-
-  const groups: LibraryFranchiseGroup[] = [];
-
-  if (includeOrphan) {
-    const orphanAnimes = animesByFranchise.get('orphan') ?? [];
-    if (orphanAnimes.length) {
-      const orphanGroup: LibraryFranchiseGroup = {
-        id: null,
-        name: ORPHAN_FRANCHISE_LABEL,
-        genres: [],
-        animes: orphanAnimes,
-        songCount: 0,
-      };
-      orphanGroup.songCount = countSongsInGroup(orphanGroup);
-      groups.push(orphanGroup);
-    }
-  }
-
-  for (const fr of franchiseRows) {
-    const frAnimes = animesByFranchise.get(fr.id) ?? [];
-    if (!frAnimes.length) continue;
-    const group: LibraryFranchiseGroup = {
-      id: fr.id,
-      name: fr.name,
-      genres: fr.genres,
-      animes: frAnimes,
-      songCount: 0,
-    };
-    group.songCount = countSongsInGroup(group);
-    groups.push(group);
-  }
-
-  return groups;
-};
-
-/** Hierarchical browse: franchise rows paginated, animes + songs nested (batched queries). */
 export const browseLibraryTree = async (
   opts: LibraryBrowseParams,
   userId?: string | null,
@@ -315,7 +101,11 @@ export const browseLibraryTree = async (
   );
 
   if (shouldReturnEmptyPersonalBrowse(opts, userId)) {
-    return emptyLibraryTreeResponse(page, pageSize, opts.q?.trim() ? 'search' : 'tree');
+    return emptyLibraryTreeResponse(
+      page,
+      pageSize,
+      opts.sort === 'liked_recent' ? 'search' : 'tree',
+    );
   }
 
   const q = opts.q?.trim();

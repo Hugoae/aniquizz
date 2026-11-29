@@ -7,6 +7,7 @@ import { Button } from '@/components/ui/button';
 import { getPlayBannedMessage, isSanctionActive, useSanctionTicker } from '@/lib/suspension';
 import { dailyApi } from '@/lib/dailyApi';
 import { ModeCard, type ModeCardData } from './ModeCard';
+import { BracketModeCard } from './BracketModeCard';
 import { DailyQuizCard } from './DailyQuizCard';
 import { HUB_COPY, multiplayerTeaser } from '@/features/hub/copy/hubCopy';
 
@@ -110,7 +111,7 @@ export function ModeSelectView({
         {HUB_COPY.modeSubtitle}
       </p>
 
-      <div className="mx-auto grid max-w-4xl grid-cols-1 items-stretch gap-6 sm:grid-cols-2">
+      <div className="mx-auto grid max-w-6xl grid-cols-1 items-stretch gap-6 lg:grid-cols-3">
         {cards.map((mode, index) => (
           <ModeCard
             key={mode.id}
@@ -121,6 +122,7 @@ export function ModeSelectView({
             onBlocked={showPlayBannedToast}
           />
         ))}
+        <BracketModeCard />
       </div>
 
       <DailyQuizCard />

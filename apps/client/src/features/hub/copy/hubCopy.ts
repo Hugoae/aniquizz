@@ -30,6 +30,7 @@ export const HUB_COPY = extendLive(liveStrings('hub', '', top), {
       'badge',
       'note',
     ] as const),
+    bracket: liveStrings('hub', 'modes.bracket', ['title', 'description', 'badge'] as const),
   },
   passwordDialog: liveStrings('hub', 'passwordDialog', [
     'title',

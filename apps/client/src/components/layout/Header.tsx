@@ -9,6 +9,7 @@ import { SuspensionBadge } from '@/features/auth/components/SuspensionBadge';
 import { headerAuthSlot, sessionDisplayName } from '@/features/auth/lib/headerAuthSlot';
 import { AUTH_COPY } from '@/features/auth/copy/authCopy';
 import { LanguageSwitch } from '@/features/i18n/LanguageSwitch';
+import { FullscreenButton } from '@/components/layout/FullscreenButton';
 import { ProfileButton } from '@/components/layout/ProfileButton';
 import { prefetchRoute } from '@/lib/routePrefetch';
 import { tx } from '@/lib/i18n/text';
@@ -59,6 +60,7 @@ export function Header() {
       <div className="flex min-w-[2.75rem] items-center justify-end gap-3">
         {slot === 'profile' && <SuspensionBadge />}
         <LanguageSwitch />
+        <FullscreenButton />
         <Button
           asChild
           variant="outline"

@@ -1,6 +1,6 @@
 import type { Application, Response } from 'express';
 import { z } from 'zod';
-import { LIBRARY_ANIME_SONGS_PAGE_SIZE } from '@aniquizz/shared';
+import { LIBRARY_ANIME_SONGS_PAGE_SIZE, MAX_LIBRARY_PAGE } from '@aniquizz/shared';
 import type { AuthedRequest } from '../core/httpAuth';
 import { HTTP_AUTH_ERROR, optionalAuth, requireRole } from '../core/httpAuth';
 import { clientIp, enforceHttpRateLimit, HTTP_RATE_LIMITS } from '../core/httpRateLimit';
@@ -12,6 +12,7 @@ import {
   getLibrarySongsByIds,
 } from '../modules/catalogue/libraryBrowse';
 import { browseLibraryTree } from '../modules/catalogue/libraryTree';
+import { searchPlayableFranchises } from '../modules/catalogue/franchiseSuggest';
 import { getLibraryMeta } from '../modules/catalogue/libraryMeta';
 import { browseUserFavoriteSongs, UserFavoritesError } from '../modules/catalogue/libraryFavorites';
 import {
@@ -40,7 +41,7 @@ const LIKED = ['liked', 'unliked'] as const;
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 
 const favoritesQuerySchema = z.object({
-  page: z.coerce.number().int().min(1).optional(),
+  page: z.coerce.number().int().min(1).max(MAX_LIBRARY_PAGE).optional(),
   pageSize: z.coerce.number().int().min(1).max(24).optional(),
 });
 
@@ -77,7 +78,7 @@ const browseQuerySchema = z.object({
   franchiseId: z.coerce.number().int().positive().optional(),
   animeId: z.coerce.number().int().positive().optional(),
   sort: z.enum(SORTS).optional(),
-  page: z.coerce.number().int().min(1).optional(),
+  page: z.coerce.number().int().min(1).max(MAX_LIBRARY_PAGE).optional(),
   pageSize: z.coerce.number().int().min(1).max(LIBRARY_ANIME_SONGS_PAGE_SIZE).optional(),
 });
 
@@ -350,6 +351,18 @@ export function registerLibraryRoutes(app: Application): void {
 
       const payload = await browseLibraryTree(parsed.data, req.actor?.userId ?? null);
       res.json(payload);
+    }),
+  );
+
+  app.get(
+    '/library/franchises',
+    optionalAuth,
+    wrap(async (req, res) => {
+      if (!(await rateLimitPublic(req, res))) return;
+
+      const q = typeof req.query.q === 'string' ? req.query.q : '';
+      const franchises = await searchPlayableFranchises(q);
+      res.json({ franchises });
     }),
   );
 }

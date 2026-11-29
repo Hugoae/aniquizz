@@ -557,6 +557,17 @@ export class Room {
     }
   }
 
+  /** Test matches only: jump to the real end screen with a full simulated run. */
+  async finishTest(): Promise<'ok' | 'not_test' | 'not_ready'> {
+    if (this.settings.testMatch !== true) return 'not_test';
+    if (!this.engine) return 'not_ready';
+    if (this.status !== 'playing' && this.status !== 'paused' && this.status !== 'starting') {
+      return 'not_ready';
+    }
+    const ok = await this.engine.finishTest();
+    return ok ? 'ok' : 'not_ready';
+  }
+
   handleAnswer(
     userId: string,
     answer: string,

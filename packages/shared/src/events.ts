@@ -309,6 +309,8 @@ export interface ClientToServerEvents {
   'game:abandon_round': (payload: RoomIdInput) => void;
   'game:return_to_lobby': (payload: RoomIdInput) => void;
   'game:cancel': (payload: RoomIdInput) => void;
+  /** Test match only. The server plays the rest and emits the real game over. */
+  'game:finish_test': (payload: RoomIdInput) => void;
   get_game_state: (payload: RoomIdInput) => void;
 
   // Quiz du jour

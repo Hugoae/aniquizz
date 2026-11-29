@@ -217,7 +217,21 @@ export const registerGameHandlers = (
     guard(socket, 'game:abandon_round', RATE_LIMITS.vote, abandonCurrentRound),
   );
   socket.on('game:return_to_lobby', requireAuth(socket, returnToLobby));
+  const finishTest = async (payload: { roomId: string }) => {
+    const parsed = parseSocketPayload(socket, roomIdInputSchema, payload);
+    if (!parsed) return;
+    const room = gameManager.getRoom(parsed.roomId);
+    if (!room || !room.players.has(uid())) return;
+    const result = await room.finishTest();
+    if (result === 'not_test') {
+      socket.emit('error', { message: 'Ce raccourci est réservé aux parties de test.' });
+    } else if (result === 'not_ready') {
+      socket.emit('error', { message: "La partie n'est pas encore prête." });
+    }
+  };
+
   socket.on('game:cancel', requireAuth(socket, cancelGame));
+  socket.on('game:finish_test', guard(socket, 'game:finish_test', RATE_LIMITS.vote, finishTest));
   socket.on('get_game_state', requireAuth(socket, getGameState));
   socket.on(
     'get_my_watched',

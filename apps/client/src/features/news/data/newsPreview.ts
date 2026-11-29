@@ -5,19 +5,19 @@ export type NewsPreviewItem = Omit<NewsItem, 'content'>;
 
 export const latestNewsPreview: NewsPreviewItem[] = [
   {
+    id: 13,
+    title: 'Mise à jour v26.10 - Tournoi de sons, nouvelle librairie et plein écran',
+    description:
+      'Deux extraits s’affrontent jusqu’à un seul titre. Léger rework de la librairie quise parcourt plus clairement, et le site peut passer en plein écran.',
+    date: '2026-11-30T10:00:00Z',
+    type: 'update',
+  },
+  {
     id: 12,
     title: 'Mise à jour v26.9 - Succès et anglais',
     description:
       'Une collection de succès sur le profil, récompensée en XP, et le site disponible en anglais.',
     date: '2026-11-19T20:30:00Z',
-    type: 'update',
-  },
-  {
-    id: 11,
-    title: 'Mise à jour v26.8 - Évolutif, historique, médailles et accueil',
-    description:
-      'Nouveau mode Évolutif en solo, médailles sous la carte, historique repris, et des repères plus clairs en partie comme à l’accueil.',
-    date: '2026-11-10T21:00:00Z',
     type: 'update',
   },
 ];

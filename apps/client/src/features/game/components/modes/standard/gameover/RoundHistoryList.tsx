@@ -2,6 +2,7 @@ import { useMemo } from 'react';
 import { Check, Music2, Timer, User, X, Zap } from 'lucide-react';
 import { formatSpeedTimeSeconds, type RoundHistoryEntry } from '@aniquizz/shared';
 import { answerTypeDisplayLabel } from '@/features/game/lib/answerTypeLabel';
+import { SongLikeButton } from '@/features/likes/components/SongLikeButton';
 import { formatSpeedRankLabel } from '@/features/game/copy/speedRankCopy';
 import { pick, tx } from '@/lib/i18n/text';
 import { cn } from '@/lib/utils';
@@ -163,6 +164,8 @@ export function RoundHistoryList({
                 </div>
               ))}
           </div>
+
+          <SongLikeButton songId={round.song.id} size="sm" stopPropagation />
 
           {showPoints && (
             <div className="min-w-[60px] text-right">

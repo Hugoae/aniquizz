@@ -133,7 +133,7 @@ export const orderByForSort = (sort: LibrarySort): Prisma.SongOrderByWithRelatio
     case 'anime':
       return [{ anime: { name: 'asc' } }, { songType: 'asc' }, { sequence: 'asc' }];
     case 'title':
-      return [{ title: 'asc' }];
+      return [{ title: 'asc' }, { id: 'asc' }];
     case 'popularity':
       return [{ anime: { popularity: 'desc' } }, { songType: 'asc' }, { sequence: 'asc' }];
     case 'likes':

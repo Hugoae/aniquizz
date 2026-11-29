@@ -1,5 +1,5 @@
 import { lazy, Suspense, useEffect, useLayoutEffect, useRef, type ReactNode } from 'react';
-import { Routes, Route, useNavigate, useLocation } from 'react-router-dom';
+import { Navigate, Route, Routes, useLocation, useNavigate, useParams } from 'react-router-dom';
 import { Toaster, toast } from 'sonner';
 import { TooltipProvider } from '@/components/ui/tooltip';
 import { SkipLink } from '@/components/a11y/SkipLink';
@@ -12,6 +12,7 @@ import { AuthProvider, useAuth } from '@/features/auth/context/AuthContext';
 import { AuthModalProvider, useAuthModal } from '@/features/auth/context/AuthModalContext';
 import { ProtectedRoute } from '@/features/auth/components/ProtectedRoute';
 import { consumeAuthReturnTo } from '@/features/auth/lib/authReturnTo';
+import { bracketPlayPath, BRACKET_SETUP_PATH } from '@/features/bracket/lib/bracketPaths';
 import { notifyModerationBan } from '@/lib/suspension';
 import { CookieConsentProvider } from '@/features/legal/CookieConsentContext';
 import { CookieConsentBanner } from '@/features/legal/CookieConsentBanner';
@@ -30,6 +31,8 @@ const Profile = lazy(() => import('@/pages/Profile'));
 const News = lazy(() => import('@/pages/News'));
 const Leaderboard = lazy(() => import('@/pages/Leaderboard'));
 const Library = lazy(() => import('@/pages/Library'));
+const BracketSetup = lazy(() => import('@/features/bracket/pages/BracketSetupPage'));
+const BracketPlay = lazy(() => import('@/features/bracket/pages/BracketPlayPage'));
 const Suggestions = lazy(() => import('@/features/suggestions/pages/Suggestions'));
 const Admin = lazy(() => import('@/pages/Admin'));
 const DailyPage = lazy(() => import('@/features/daily/pages/DailyPage'));
@@ -38,6 +41,11 @@ const NotFound = lazy(() => import('@/pages/NotFound'));
 const PrivacyPolicyPage = lazy(() => import('@/pages/legal/PrivacyPolicyPage'));
 const TermsOfServicePage = lazy(() => import('@/pages/legal/TermsOfServicePage'));
 const LegalNoticePage = lazy(() => import('@/pages/legal/LegalNoticePage'));
+
+function LegacyBracketRedirect() {
+  const { id } = useParams();
+  return <Navigate to={id ? bracketPlayPath(id) : BRACKET_SETUP_PATH} replace />;
+}
 
 const AuthModal = lazy(() =>
   import('@/features/auth/components/AuthModal').then((m) => ({ default: m.AuthModal })),
@@ -198,6 +206,24 @@ const AppContent = () => {
           <Route path="/news" element={<News />} />
           <Route path="/leaderboard" element={<Leaderboard />} />
           <Route path="/library" element={<Library />} />
+          <Route path="/library/bracket" element={<Navigate to={BRACKET_SETUP_PATH} replace />} />
+          <Route path="/library/bracket/:id" element={<LegacyBracketRedirect />} />
+          <Route
+            path="/play/bracket"
+            element={
+              <ProtectedRoute>
+                <BracketSetup />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/play/bracket/:id"
+            element={
+              <ProtectedRoute>
+                <BracketPlay />
+              </ProtectedRoute>
+            }
+          />
           <Route path="/suggestions" element={<Suggestions />} />
           <Route path="/reset-password" element={<ResetPassword />} />
 

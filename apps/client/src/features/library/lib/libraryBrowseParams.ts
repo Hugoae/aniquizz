@@ -6,7 +6,7 @@ import type {
   LibrarySort,
   LibrarySongType,
 } from '@aniquizz/shared';
-import { defaultSortForView, LIBRARY_SORTS_BY_VIEW } from '@aniquizz/shared';
+import { defaultSortForView, LIBRARY_SORTS_BY_VIEW, MAX_LIBRARY_PAGE } from '@aniquizz/shared';
 
 export const LIBRARY_SONG_TYPES: LibrarySongType[] = ['OP', 'ED', 'INSERT'];
 const DIFFICULTIES: LibraryDifficulty[] = ['EASY', 'MEDIUM', 'HARD'];
@@ -59,7 +59,7 @@ export const parseLiked = (raw: string | null): LibraryLikedFilter | '' => {
 
 export const parsePage = (raw: string | null): number => {
   const p = Number(raw);
-  return Number.isFinite(p) && p >= 1 ? p : 1;
+  return Number.isSafeInteger(p) && p >= 1 && p <= MAX_LIBRARY_PAGE ? p : 1;
 };
 
 export const parseSongId = (raw: string | null): number | null => {

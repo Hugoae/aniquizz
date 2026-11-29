@@ -49,6 +49,23 @@ describe.skipIf(!hasIntegrationEnv)('leaderboard integration', () => {
     return response;
   };
 
+  /** A new profile can sit past the first page once the board has more than 50 rows. */
+  const findPublicEntry = async (metric: string, profileId: string) => {
+    const first = await browse(`?metric=${metric}&pageSize=50`);
+    expect(first.status).toBe(200);
+    const firstBody = (await first.json()) as LeaderboardResponse;
+    const immediate = firstBody.entries.find((entry) => entry.id === profileId);
+    if (immediate) return immediate;
+    for (let page = 2; page <= firstBody.pagination.totalPages; page += 1) {
+      const response = await browse(`?metric=${metric}&pageSize=50&page=${page}`);
+      expect(response.status).toBe(200);
+      const body = (await response.json()) as LeaderboardResponse;
+      const row = body.entries.find((entry) => entry.id === profileId);
+      if (row) return row;
+    }
+    return undefined;
+  };
+
   beforeAll(async () => {
     await prisma.profile.deleteMany({ where: { username: { startsWith: TEST_PREFIX } } });
     bundle = await createServerBundle();
@@ -278,9 +295,7 @@ describe.skipIf(!hasIntegrationEnv)('leaderboard integration', () => {
       data: { profileId: explorer.id, songId: songs[1]!.id, playCount: 1 },
     });
 
-    const response = await browse('?metric=discoveries&pageSize=50');
-    const body = (await response.json()) as LeaderboardResponse;
-    const row = body.entries.find((entry) => entry.id === explorer.id);
+    const row = await findPublicEntry('discoveries', explorer.id);
     expect(row?.metric).toBe('discoveries');
     if (row?.metric === 'discoveries') {
       expect(row.discoveries).toBe(2);

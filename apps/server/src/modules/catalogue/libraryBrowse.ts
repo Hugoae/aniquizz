@@ -6,7 +6,9 @@ import type {
   LibrarySong,
   LibrarySongsResponse,
 } from '@aniquizz/shared';
+import { catalogueSearchText } from '@aniquizz/shared';
 import { logger } from '../../utils/logger';
+import { browseAnimesRanked, browseSongsRanked } from './libraryRankedBrowse';
 import {
   MAX_PAGE_SIZE,
   animeBrowseSelect,
@@ -137,6 +139,8 @@ export const browseLibrarySongs = async (
   }
 
   const where = await buildSongFilter(opts, userId);
+  const text = catalogueSearchText(opts.q);
+  if (text) return browseSongsRanked(where, text, sort, page, pageSize, userId);
 
   const [totalItems, rows] = await Promise.all([
     prisma.song.count({ where }),
@@ -192,6 +196,10 @@ export const browseLibraryAnimes = async (
   const sort = opts.sort === 'popularity' ? 'popularity' : 'anime';
   const songFilter = await buildSongFilter(opts, userId);
   const animeWhere: Prisma.AnimeWhereInput = { songs: { some: songFilter } };
+  const text = catalogueSearchText(opts.q);
+  if (text) {
+    return browseAnimesRanked(animeWhere, songFilter, text, sort, page, pageSize, userId);
+  }
 
   const [totalItems, totalSongs, animes] = await Promise.all([
     prisma.anime.count({ where: animeWhere }),

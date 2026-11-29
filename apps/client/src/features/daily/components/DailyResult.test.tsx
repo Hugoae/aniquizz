@@ -9,6 +9,18 @@ vi.mock('@/features/game/components/modes/standard/gameover/ConfettiLayer', () =
   ConfettiLayer: () => null,
 }));
 
+vi.mock('@/features/likes/context/SongLikesContext', () => ({
+  useSongLikes: () => ({
+    ready: true,
+    likedIds: new Set<number>(),
+    likedCount: 0,
+    isLiked: () => false,
+    hasPendingLike: () => false,
+    toggleLike: vi.fn(),
+    requestLikedIds: vi.fn(),
+  }),
+}));
+
 const result: DailyResultDto = {
   correctCount: 3,
   activeRoundCount: 5,

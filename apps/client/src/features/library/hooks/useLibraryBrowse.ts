@@ -14,14 +14,9 @@ import type {
   LibrarySongsResponse,
   LibraryTreeResponse,
 } from '@aniquizz/shared';
-import {
-  defaultSortForView,
-  LIBRARY_ANIME_SONGS_PAGE_SIZE,
-  libraryBrowseNeedsActor,
-} from '@aniquizz/shared';
-import { libraryApi, LibraryApiError } from '@/lib/libraryApi';
+import { defaultSortForView, LIBRARY_ANIME_SONGS_PAGE_SIZE } from '@aniquizz/shared';
 import { useAuth } from '@/features/auth/context/AuthContext';
-import { LIBRARY_COPY } from '@/features/library/copy/libraryCopy';
+import { useLibraryBrowseData } from '@/features/library/hooks/useLibraryBrowseData';
 import {
   buildLibrarySearchParams,
   isSortAllowed,
@@ -43,6 +38,7 @@ const DEBOUNCE_MS = 300;
 
 export interface LibraryBrowseState {
   rawQuery: string;
+  query: string;
   setRawQuery: (q: string) => void;
   songTypes: LibrarySongType[];
   toggleSongType: (t: LibrarySongType) => void;
@@ -57,9 +53,12 @@ export interface LibraryBrowseState {
   sort: LibrarySort;
   setSort: (s: LibrarySort) => void;
   page: number;
+  pageSize: number;
+  animeId: number | null;
   setPage: (p: number) => void;
   songId: number | null;
   setSongId: (id: number | null) => void;
+  clearFilters: () => void;
   meta: LibraryMetaResponse | null;
   tree: LibraryTreeResponse | null;
   songs: LibrarySongsResponse | null;
@@ -79,6 +78,10 @@ export function useLibraryBrowse(): LibraryBrowseState {
   const [searchParams, setSearchParams] = useSearchParams();
   const { user, authReady } = useAuth();
   const isAuthenticated = !!user;
+  const searchKey = searchParams.toString();
+  const historyModeRef = useRef<'push' | 'replace'>('replace');
+  const lastSyncedSearchRef = useRef(searchKey);
+  const skipUrlWriteRef = useRef(false);
 
   const [rawQuery, setRawQuery] = useState(() => searchParams.get('q') ?? '');
   const [query, setQuery] = useState(() => searchParams.get('q')?.trim() ?? '');
@@ -103,7 +106,7 @@ export function useLibraryBrowse(): LibraryBrowseState {
     if (fromUrl && isSortAllowed(fromUrl, initialView, !!user)) return fromUrl;
     return defaultSortForView(initialView);
   });
-  const [page, setPage] = useState(() => parsePage(searchParams.get('page')));
+  const [page, setPageState] = useState(() => parsePage(searchParams.get('page')));
   const [songId, setSongIdState] = useState<number | null>(() =>
     parseSongId(searchParams.get('songId')),
   );
@@ -111,23 +114,39 @@ export function useLibraryBrowse(): LibraryBrowseState {
     parseAnimeId(searchParams.get('animeId')),
   );
 
-  const [meta, setMeta] = useState<LibraryMetaResponse | null>(null);
-  const [tree, setTree] = useState<LibraryTreeResponse | null>(null);
-  const [songs, setSongs] = useState<LibrarySongsResponse | null>(null);
-  const [animes, setAnimes] = useState<LibraryAnimesResponse | null>(null);
-  const [loading, setLoading] = useState(true);
-  const [refreshing, setRefreshing] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-  const [fetchKey, setFetchKey] = useState(0);
-  const [deepLinkSong, setDeepLinkSong] = useState<LibrarySong | null>(null);
-  const hasLoadedOnce = useRef(false);
+  useEffect(() => {
+    if (searchKey === lastSyncedSearchRef.current) return;
+
+    const params = new URLSearchParams(searchKey);
+    const nextView = viewFromSearchParams(params);
+    const requestedSort = parseSort(params.get('sort'));
+    const nextSort =
+      requestedSort && isSortAllowed(requestedSort, nextView, isAuthenticated)
+        ? requestedSort
+        : defaultSortForView(nextView);
+
+    lastSyncedSearchRef.current = searchKey;
+    skipUrlWriteRef.current = true;
+    historyModeRef.current = 'replace';
+    setRawQuery(params.get('q') ?? '');
+    setQuery(params.get('q')?.trim() ?? '');
+    setSongTypes(parseSongTypes(params.get('songType')));
+    setDifficulties(parseDifficulties(params.get('difficulty')));
+    setDiscovered(parseDiscovered(params.get('discovered')));
+    setLiked(parseLiked(params.get('liked')));
+    setViewState(nextView);
+    setSortState(nextSort);
+    setPageState(parsePage(params.get('page')));
+    setSongIdState(parseSongId(params.get('songId')));
+    setAnimeId(parseAnimeId(params.get('animeId')));
+  }, [isAuthenticated, searchKey]);
 
   useEffect(() => {
     const t = setTimeout(() => {
       const next = nextDebouncedLibraryQuery(rawQuery, query);
       if (next.query !== query) setQuery(next.query);
       if (next.resetPage) {
-        setPage(1);
+        setPageState(1);
         setAnimeId(null);
       }
     }, DEBOUNCE_MS);
@@ -150,47 +169,72 @@ export function useLibraryBrowse(): LibraryBrowseState {
     [query, animeId, songTypes, difficulties, discovered, liked, sort, view, page],
   );
 
-  const needsActor = libraryBrowseNeedsActor(browseParams);
-  const waitForAuth = needsActor && !authReady;
+  const browseData = useLibraryBrowseData({
+    params: browseParams,
+    view,
+    userId: user?.id ?? null,
+    authReady,
+    songId,
+  });
+  const { meta, tree, songs, animes, loading, refreshing, error, reload, deepLinkSong } =
+    browseData;
 
   const setSongId = useCallback((id: number | null) => {
+    historyModeRef.current = id === null ? 'replace' : 'push';
     setSongIdState(id);
+  }, []);
+
+  const setPage = useCallback((nextPage: number) => {
+    historyModeRef.current = 'push';
+    setPageState(nextPage);
   }, []);
 
   const setView = useCallback(
     (next: LibraryBrowseView) => {
+      historyModeRef.current = 'push';
       setViewState(next);
-      if (next !== 'songs') setAnimeId(null);
+      setAnimeId(null);
+      if (next !== 'songs' && liked === 'liked') setLiked('');
       setSortState((prev) => {
         if (next === 'songs') return defaultSortForView('songs');
         return isSortAllowed(prev, next, isAuthenticated) ? prev : defaultSortForView(next);
       });
-      setPage(1);
+      setPageState(1);
     },
-    [isAuthenticated],
+    [isAuthenticated, liked],
   );
 
   const setSort = useCallback((s: LibrarySort) => {
+    historyModeRef.current = 'push';
     setSortState(s);
-    setPage(1);
+    setPageState(1);
   }, []);
 
   useEffect(() => {
-    setSearchParams(
-      buildLibrarySearchParams({
-        query,
-        songTypes,
-        difficulties,
-        discovered,
-        liked,
-        view,
-        sort,
-        page,
-        songId,
-        animeId,
-      }),
-      { replace: true },
-    );
+    if (skipUrlWriteRef.current) {
+      skipUrlWriteRef.current = false;
+      return;
+    }
+
+    const nextParams = buildLibrarySearchParams({
+      query,
+      songTypes,
+      difficulties,
+      discovered,
+      liked,
+      view,
+      sort,
+      page,
+      songId,
+      animeId,
+    });
+    const nextSearchKey = nextParams.toString();
+    lastSyncedSearchRef.current = nextSearchKey;
+    if (nextSearchKey === searchKey) return;
+
+    const replace = historyModeRef.current !== 'push';
+    historyModeRef.current = 'replace';
+    setSearchParams(nextParams, { replace });
   }, [
     query,
     songTypes,
@@ -202,6 +246,7 @@ export function useLibraryBrowse(): LibraryBrowseState {
     page,
     songId,
     animeId,
+    searchKey,
     setSearchParams,
   ]);
 
@@ -224,141 +269,45 @@ export function useLibraryBrowse(): LibraryBrowseState {
     }
   }, [sort, user, view, authReady]);
 
-  const reload = useCallback(() => setFetchKey((k) => k + 1), []);
-
-  useEffect(() => {
-    let cancelled = false;
-    libraryApi
-      .meta()
-      .then((m) => {
-        if (!cancelled) setMeta(m);
-      })
-      .catch(() => {
-        /* meta is best-effort */
-      });
-    return () => {
-      cancelled = true;
-    };
-  }, [user?.id]);
-
-  useEffect(() => {
-    if (waitForAuth) return;
-    if (needsActor && !user?.id) return;
-
-    let cancelled = false;
-    if (hasLoadedOnce.current) setRefreshing(true);
-    else setLoading(true);
-    setError(null);
-
-    const run = async () => {
-      if (view === 'songs') {
-        const data = await libraryApi.songs(browseParams);
-        if (cancelled) return;
-        setSongs(data);
-        setTree(null);
-        setAnimes(null);
-      } else if (view === 'anime') {
-        const data = await libraryApi.animes(browseParams);
-        if (cancelled) return;
-        setAnimes(data);
-        setTree(null);
-        setSongs(null);
-      } else {
-        const data = await libraryApi.tree(browseParams);
-        if (cancelled) return;
-        setTree(data);
-        setSongs(null);
-        setAnimes(null);
-      }
-      hasLoadedOnce.current = true;
-    };
-
-    run()
-      .catch((e: unknown) => {
-        if (cancelled) return;
-        setError(e instanceof LibraryApiError ? e.message : LIBRARY_COPY.networkError);
-        if (!hasLoadedOnce.current) {
-          setTree(null);
-          setSongs(null);
-          setAnimes(null);
-        }
-      })
-      .finally(() => {
-        if (!cancelled) {
-          setLoading(false);
-          setRefreshing(false);
-        }
-      });
-
-    return () => {
-      cancelled = true;
-    };
-  }, [browseParams, fetchKey, user?.id, view, waitForAuth, needsActor]);
-
-  useEffect(() => {
-    if (!songId) {
-      setDeepLinkSong(null);
-      return;
-    }
-    let cancelled = false;
-    libraryApi
-      .song(songId)
-      .then((song) => {
-        if (!cancelled) setDeepLinkSong(song);
-      })
-      .catch(() => {
-        if (!cancelled) setDeepLinkSong(null);
-      });
-    return () => {
-      cancelled = true;
-    };
-  }, [songId, user?.id]);
-
   const toggleSongType = useCallback((t: LibrarySongType) => {
+    historyModeRef.current = 'push';
     setSongTypes((prev) => (prev.includes(t) ? prev.filter((x) => x !== t) : [...prev, t]));
-    setPage(1);
+    setPageState(1);
   }, []);
 
   const toggleDifficulty = useCallback((d: LibraryDifficulty) => {
+    historyModeRef.current = 'push';
     setDifficulties((prev) => (prev.includes(d) ? prev.filter((x) => x !== d) : [...prev, d]));
-    setPage(1);
+    setPageState(1);
   }, []);
 
   const wrapSetDiscovered = useCallback((d: LibraryDiscoveredFilter | '') => {
+    historyModeRef.current = 'push';
     setDiscovered(d);
-    setPage(1);
+    setPageState(1);
   }, []);
 
-  const wrapSetLiked = useCallback(
-    (d: LibraryLikedFilter | '') => {
-      setLiked(d);
-      setPage(1);
-      if (d === 'liked') {
-        setViewState('songs');
-        setSortState(defaultSortForView('songs'));
-      } else if (d === '') {
-        setViewState('franchise');
-        setSortState((prev) =>
-          isSortAllowed(prev, 'franchise', !!user) ? prev : defaultSortForView('franchise'),
-        );
-      }
-    },
-    [user],
-  );
+  const wrapSetLiked = useCallback((d: LibraryLikedFilter | '') => {
+    historyModeRef.current = 'push';
+    setLiked(d);
+    setPageState(1);
+    if (d === 'liked') {
+      setViewState('songs');
+      setSortState(defaultSortForView('songs'));
+      setAnimeId(null);
+    }
+  }, []);
 
-  const resultCount =
-    view === 'songs'
-      ? (songs?.pagination.totalItems ?? null)
-      : view === 'anime'
-        ? (animes?.totalSongs ?? null)
-        : (tree?.totalSongs ?? null);
+  const clearFilters = useCallback(() => {
+    historyModeRef.current = 'push';
+    setSongTypes([]);
+    setDifficulties([]);
+    setDiscovered('');
+    setLiked('');
+    setPageState(1);
+  }, []);
 
-  const totalPages =
-    view === 'songs'
-      ? (songs?.pagination.totalPages ?? 1)
-      : view === 'anime'
-        ? (animes?.pagination.totalPages ?? 1)
-        : (tree?.pagination.totalPages ?? 1);
+  const { resultCount, totalPages } = browseData;
 
   const searchMode = view === 'franchise' && tree?.view === 'search';
 
@@ -384,6 +333,7 @@ export function useLibraryBrowse(): LibraryBrowseState {
 
   return {
     rawQuery,
+    query,
     setRawQuery,
     songTypes,
     toggleSongType,
@@ -398,9 +348,12 @@ export function useLibraryBrowse(): LibraryBrowseState {
     sort,
     setSort,
     page,
+    pageSize: browseParams.pageSize ?? 24,
+    animeId,
     setPage,
     songId,
     setSongId,
+    clearFilters,
     meta,
     tree,
     songs,

@@ -27,6 +27,13 @@ const flat = [
   'filterSectionDiscovered',
   'filterSectionSort',
   'filterSectionView',
+  'filterDialogTitle',
+  'filterClear',
+  'resultsHeading',
+  'navigationAria',
+  'activeFilters',
+  'removeFilter',
+  'clearSearch',
   'filterSort',
   'filterDiscovered',
   'filterDiscoveredAll',
@@ -66,6 +73,12 @@ const flat = [
   'playPreview',
   'previewPause',
   'previewClose',
+  'songPrevious',
+  'songNext',
+  'navigationScopeResults',
+  'navigationScopeAnime',
+  'navigationScopeFranchise',
+  'navigationError',
   'openAnilist',
   'playCta',
   'playCtaHint',
@@ -90,7 +103,7 @@ const flat = [
 const countOpts = (count: number) => ({ count, formatted: formatAppNumber(count) });
 
 export const LIBRARY_COPY = extendLive(liveStrings('library', '', flat), {
-  metaPopularity: (compact: string) => tx('library', 'metaPopularity', { compact }),
+  searchResultsHeading: (query: string) => tx('library', 'searchResultsHeading', { query }),
   metaLikes: (count: number) => tx('library', 'metaLikes', countOpts(count)),
   metaLikesAria: (count: number) =>
     count === 0 ? tx('library', 'metaLikesNone') : tx('library', 'metaLikesAria', countOpts(count)),

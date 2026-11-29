@@ -1,25 +1,15 @@
-import { useState } from 'react';
-import { ChevronDown, ChevronUp, Search } from 'lucide-react';
+import type { ReactNode } from 'react';
 import type {
-  LibraryBrowseView,
   LibraryDifficulty,
   LibraryDiscoveredFilter,
   LibraryLikedFilter,
-  LibrarySort,
   LibrarySongType,
 } from '@aniquizz/shared';
-import { LIBRARY_SORTS_BY_VIEW } from '@aniquizz/shared';
-import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
+import { DialogTitle } from '@/components/ui/dialog';
 import { cn } from '@/lib/utils';
+import { LIBRARY_COPY, LIBRARY_SONG_TYPE_OPTIONS } from '@/features/library/copy/libraryCopy';
 import {
-  LIBRARY_COPY,
-  LIBRARY_SONG_TYPE_OPTIONS,
-  LIBRARY_SORT_OPTIONS,
-  LIBRARY_VIEW_OPTIONS,
-} from '@/features/library/copy/libraryCopy';
-import {
-  filterSelectClass,
   libraryDifficultyFilterClass,
   libraryDifficultyLabel,
 } from '@/features/library/lib/libraryStyles';
@@ -68,46 +58,31 @@ const LIKED_OPTIONS: Array<{ value: LibraryLikedFilter | ''; label: string }> = 
   },
 ];
 
-function FilterSection({
-  title,
-  children,
-  className,
-}: {
-  title: string;
-  children: React.ReactNode;
-  className?: string;
-}) {
+function FilterSection({ title, children }: { title: string; children: ReactNode }) {
   return (
-    <div className={cn('space-y-2', className)}>
-      <p className="text-[11px] font-bold uppercase tracking-wide text-muted-foreground">{title}</p>
+    <section className="space-y-3">
+      <h3 className="text-xs font-semibold text-foreground">{title}</h3>
       {children}
-    </div>
+    </section>
   );
 }
 
 interface LibraryFiltersProps {
-  rawQuery: string;
-  onQueryChange: (q: string) => void;
   songTypes: LibrarySongType[];
-  onToggleSongType: (t: LibrarySongType) => void;
+  onToggleSongType: (type: LibrarySongType) => void;
   difficulties: LibraryDifficulty[];
-  onToggleDifficulty: (d: LibraryDifficulty) => void;
+  onToggleDifficulty: (difficulty: LibraryDifficulty) => void;
   discovered: LibraryDiscoveredFilter | '';
-  onDiscoveredChange: (d: LibraryDiscoveredFilter | '') => void;
+  onDiscoveredChange: (filter: LibraryDiscoveredFilter | '') => void;
   liked: LibraryLikedFilter | '';
-  onLikedChange: (d: LibraryLikedFilter | '') => void;
+  onLikedChange: (filter: LibraryLikedFilter | '') => void;
   isAuthenticated: boolean;
-  view: LibraryBrowseView;
-  onViewChange: (v: LibraryBrowseView) => void;
-  sort: LibrarySort;
-  onSortChange: (s: LibrarySort) => void;
-  resultCount: number | null;
-  searchMode: boolean;
+  onClear: () => void;
+  showHeading?: boolean;
+  titleAsDialogTitle?: boolean;
 }
 
 export function LibraryFilters({
-  rawQuery,
-  onQueryChange,
   songTypes,
   onToggleSongType,
   difficulties,
@@ -117,254 +92,149 @@ export function LibraryFilters({
   liked,
   onLikedChange,
   isAuthenticated,
-  view,
-  onViewChange,
-  sort,
-  onSortChange,
-  resultCount,
-  searchMode,
+  onClear,
+  showHeading = true,
+  titleAsDialogTitle = false,
 }: LibraryFiltersProps) {
-  const [filtersOpen, setFiltersOpen] = useState(false);
-
   const hasActiveFilters =
-    songTypes.length > 0 ||
-    difficulties.length > 0 ||
-    discovered !== '' ||
-    liked !== '' ||
-    view !== 'franchise' ||
-    sort !== 'franchise';
+    songTypes.length > 0 || difficulties.length > 0 || discovered !== '' || liked !== '';
 
   return (
-    <section className="glass-card space-y-4 p-4 md:p-5" aria-label={LIBRARY_COPY.filtersAria}>
-      <div className="space-y-2">
-        <p className="text-[11px] font-bold uppercase tracking-wide text-muted-foreground">
-          {LIBRARY_COPY.filterSectionSearch}
-        </p>
-        <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
-          <div className="relative min-w-0 flex-1">
-            <Search
-              className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground"
-              aria-hidden="true"
-            />
-            <Input
-              value={rawQuery}
-              onChange={(e) => onQueryChange(e.target.value)}
-              placeholder={LIBRARY_COPY.searchPlaceholder}
-              className="h-11 w-full border-border/70 bg-card/60 pl-10"
-              aria-label={LIBRARY_COPY.searchPlaceholder}
-            />
-          </div>
-          <Button
-            type="button"
-            variant="outline"
-            className={cn(
-              'h-11 shrink-0 gap-2 border-border/70 bg-card/60 px-4 font-semibold',
-              hasActiveFilters && !filtersOpen && 'border-primary/40',
-            )}
-            aria-expanded={filtersOpen}
-            aria-controls="library-filter-panel"
-            onClick={() => setFiltersOpen((open) => !open)}
-          >
-            {LIBRARY_COPY.filterToggle}
-            {hasActiveFilters && !filtersOpen ? (
-              <span
-                className="h-2 w-2 rounded-full bg-primary"
-                aria-label={LIBRARY_COPY.filterActiveBadge}
-              />
-            ) : null}
-            {filtersOpen ? (
-              <ChevronUp className="h-4 w-4" aria-hidden="true" />
-            ) : (
-              <ChevronDown className="h-4 w-4" aria-hidden="true" />
-            )}
-            <span className="sr-only">
-              {filtersOpen ? LIBRARY_COPY.filterToggleHide : LIBRARY_COPY.filterToggleShow}
-            </span>
-          </Button>
+    <section className="space-y-6" aria-label={LIBRARY_COPY.filtersAria}>
+      {showHeading ? (
+        <div className="flex items-center justify-between gap-3">
+          {titleAsDialogTitle ? (
+            <DialogTitle className="font-display text-lg font-bold tracking-tight">
+              {LIBRARY_COPY.filterDialogTitle}
+            </DialogTitle>
+          ) : (
+            <h2 className="font-display text-lg font-bold tracking-tight">
+              {LIBRARY_COPY.filterDialogTitle}
+            </h2>
+          )}
+          {hasActiveFilters ? (
+            <Button
+              type="button"
+              variant="ghost"
+              size="sm"
+              onClick={onClear}
+              className="h-8 px-2 text-xs"
+            >
+              {LIBRARY_COPY.filterClear}
+            </Button>
+          ) : null}
         </div>
-      </div>
+      ) : null}
 
-      <FilterSection title={LIBRARY_COPY.filterSectionView}>
+      <FilterSection title={LIBRARY_COPY.filterSectionTypes}>
         <div
-          className="flex flex-wrap gap-1.5"
-          role="radiogroup"
-          aria-label={LIBRARY_COPY.filterSectionView}
+          className="flex flex-wrap gap-2"
+          role="group"
+          aria-label={LIBRARY_COPY.filterSectionTypes}
         >
-          {LIBRARY_VIEW_OPTIONS.map((opt) => {
-            const active = view === opt.value;
+          {LIBRARY_SONG_TYPE_OPTIONS.map((option) => {
+            const active = songTypes.includes(option.value);
             return (
               <Button
-                key={opt.value}
+                key={option.value}
                 type="button"
                 size="sm"
                 variant={active ? 'default' : 'outline'}
                 className={cn('h-9 px-3 text-xs font-semibold', !active && 'bg-card/60')}
                 aria-pressed={active}
-                onClick={() => onViewChange(opt.value)}
+                onClick={() => onToggleSongType(option.value)}
               >
-                {opt.label}
+                {option.label}
               </Button>
             );
           })}
         </div>
       </FilterSection>
 
-      {filtersOpen ? (
+      <FilterSection title={LIBRARY_COPY.filterSectionDifficulty}>
         <div
-          id="library-filter-panel"
-          className="grid gap-4 sm:grid-cols-2 xl:grid-cols-5 animate-fade-in"
+          className="flex flex-wrap gap-2"
+          role="group"
+          aria-label={LIBRARY_COPY.filterSectionDifficulty}
         >
-          <FilterSection title={LIBRARY_COPY.filterSectionTypes}>
+          {DIFFICULTY_OPTIONS.map((difficulty) => {
+            const active = difficulties.includes(difficulty);
+            return (
+              <button
+                key={difficulty}
+                type="button"
+                aria-pressed={active}
+                onClick={() => onToggleDifficulty(difficulty)}
+                className={cn(
+                  'h-9 rounded-lg border px-3 text-xs font-bold uppercase tracking-wide transition-colors',
+                  'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background',
+                  libraryDifficultyFilterClass(difficulty, active),
+                )}
+              >
+                {libraryDifficultyLabel(difficulty)}
+              </button>
+            );
+          })}
+        </div>
+      </FilterSection>
+
+      {isAuthenticated ? (
+        <>
+          <FilterSection title={LIBRARY_COPY.filterSectionDiscovered}>
             <div
-              className="flex flex-wrap gap-1.5"
+              className="flex flex-wrap gap-2"
               role="group"
-              aria-label={LIBRARY_COPY.filterSectionTypes}
+              aria-label={LIBRARY_COPY.filterSectionDiscovered}
             >
-              {LIBRARY_SONG_TYPE_OPTIONS.map((opt) => {
-                const active = songTypes.includes(opt.value);
+              {DISCOVERED_OPTIONS.map((option) => {
+                const active = discovered === option.value;
                 return (
                   <Button
-                    key={opt.value}
+                    key={option.value || 'all'}
                     type="button"
                     size="sm"
-                    variant={active ? 'default' : 'outline'}
+                    variant={active ? 'secondary' : 'outline'}
                     className={cn('h-9 px-3 text-xs font-semibold', !active && 'bg-card/60')}
                     aria-pressed={active}
-                    onClick={() => onToggleSongType(opt.value)}
+                    onClick={() => onDiscoveredChange(option.value)}
                   >
-                    {opt.label}
+                    {option.label}
                   </Button>
                 );
               })}
             </div>
           </FilterSection>
 
-          <FilterSection title={LIBRARY_COPY.filterSectionDifficulty}>
+          <FilterSection title={LIBRARY_COPY.filterSectionLiked}>
             <div
-              className="flex flex-wrap gap-1.5"
+              className="flex flex-wrap gap-2"
               role="group"
-              aria-label={LIBRARY_COPY.filterSectionDifficulty}
+              aria-label={LIBRARY_COPY.filterSectionLiked}
             >
-              {DIFFICULTY_OPTIONS.map((diff) => {
-                const active = difficulties.includes(diff);
+              {LIKED_OPTIONS.map((option) => {
+                const active = liked === option.value;
                 return (
-                  <button
-                    key={diff}
+                  <Button
+                    key={option.value || 'liked-all'}
                     type="button"
+                    size="sm"
+                    variant={active ? 'secondary' : 'outline'}
+                    className={cn('h-9 px-3 text-xs font-semibold', !active && 'bg-card/60')}
                     aria-pressed={active}
-                    onClick={() => onToggleDifficulty(diff)}
-                    className={cn(
-                      'h-9 rounded-lg border px-3 text-xs font-bold uppercase tracking-wide transition-colors',
-                      'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background',
-                      libraryDifficultyFilterClass(diff, active),
-                    )}
+                    onClick={() => onLikedChange(option.value)}
                   >
-                    {libraryDifficultyLabel(diff)}
-                  </button>
+                    {option.label}
+                  </Button>
                 );
               })}
             </div>
           </FilterSection>
-
-          {isAuthenticated ? (
-            <FilterSection title={LIBRARY_COPY.filterSectionDiscovered}>
-              <div
-                className="flex flex-wrap gap-1.5"
-                role="radiogroup"
-                aria-label={LIBRARY_COPY.filterSectionDiscovered}
-              >
-                {DISCOVERED_OPTIONS.map((opt) => {
-                  const active = discovered === opt.value;
-                  return (
-                    <Button
-                      key={opt.value || 'all'}
-                      type="button"
-                      size="sm"
-                      variant={active ? 'secondary' : 'outline'}
-                      className={cn('h-9 px-3 text-xs font-semibold', !active && 'bg-card/60')}
-                      aria-pressed={active}
-                      onClick={() => onDiscoveredChange(opt.value)}
-                    >
-                      {opt.label}
-                    </Button>
-                  );
-                })}
-              </div>
-            </FilterSection>
-          ) : null}
-
-          {isAuthenticated ? (
-            <FilterSection title={LIBRARY_COPY.filterSectionLiked}>
-              <div
-                className="flex flex-wrap gap-1.5"
-                role="radiogroup"
-                aria-label={LIBRARY_COPY.filterSectionLiked}
-              >
-                {LIKED_OPTIONS.map((opt) => {
-                  const active = liked === opt.value;
-                  return (
-                    <Button
-                      key={opt.value || 'liked-all'}
-                      type="button"
-                      size="sm"
-                      variant={active ? 'secondary' : 'outline'}
-                      className={cn('h-9 px-3 text-xs font-semibold', !active && 'bg-card/60')}
-                      aria-pressed={active}
-                      onClick={() => onLikedChange(opt.value)}
-                    >
-                      {opt.label}
-                    </Button>
-                  );
-                })}
-              </div>
-            </FilterSection>
-          ) : null}
-
-          <FilterSection
-            title={LIBRARY_COPY.filterSectionSort}
-            className={isAuthenticated ? undefined : 'sm:col-span-2 xl:col-span-1'}
-          >
-            <select
-              id="library-sort"
-              className={cn(filterSelectClass, 'h-9 w-full min-w-0')}
-              value={sort}
-              onChange={(e) => onSortChange(e.target.value as LibrarySort)}
-              aria-label={LIBRARY_COPY.filterSectionSort}
-            >
-              {LIBRARY_SORT_OPTIONS.map((opt) => {
-                const allowedByView = LIBRARY_SORTS_BY_VIEW[view].includes(opt.value);
-                const needsAuth = opt.value === 'liked_recent' && !isAuthenticated;
-                const disabled = !allowedByView || needsAuth;
-                return (
-                  <option key={opt.value} value={opt.value} disabled={disabled}>
-                    {opt.label}
-                    {disabled ? ' —' : ''}
-                  </option>
-                );
-              })}
-            </select>
-          </FilterSection>
+        </>
+      ) : (
+        <div className="rounded-xl border border-border/60 bg-secondary/20 p-3 text-xs leading-relaxed text-muted-foreground">
+          {LIBRARY_COPY.emptyPersonalHint}
         </div>
-      ) : null}
-
-      <div className="flex flex-wrap items-center gap-x-3 gap-y-1 border-t border-border/50 pt-3">
-        {resultCount !== null && (
-          <p className="text-xs font-medium text-muted-foreground">
-            {LIBRARY_COPY.resultsCount(resultCount)}
-          </p>
-        )}
-        {searchMode && (
-          <p className="text-xs text-muted-foreground">{LIBRARY_COPY.searchModeHint}</p>
-        )}
-        {view === 'songs' && !searchMode && (
-          <p className="text-xs text-muted-foreground">{LIBRARY_COPY.songsViewHint}</p>
-        )}
-        {!isAuthenticated && (
-          <p className="text-xs text-muted-foreground">
-            {LIBRARY_COPY.filterDiscoveredLoginHint} {LIBRARY_COPY.filterLikedLoginHint}
-          </p>
-        )}
-      </div>
+      )}
     </section>
   );
 }

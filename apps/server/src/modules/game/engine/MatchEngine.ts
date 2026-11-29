@@ -45,6 +45,7 @@ import {
   isEvolvingHost,
 } from './matchEngineEvolving';
 import { abandonScheduledActivity } from './matchActivityLedger';
+import { simulateMatchRemainder } from './testMatchFinish';
 
 /** Runs a single Standard-mode match: the authoritative round loop. */
 export class MatchEngine {
@@ -390,6 +391,25 @@ export class MatchEngine {
 
   private heardSongIds(): number[] {
     return heardSongIds(this.asHost());
+  }
+
+  async finishTest(): Promise<boolean> {
+    if (this.room.settings.testMatch !== true) return false;
+    if (this.finishing || this.finishStarted) return false;
+    if (this.playlist.length === 0) return false;
+    this.clock.clear();
+    this.budget.pause();
+    this.clearBotTimers();
+    if (this.introTimer) clearTimeout(this.introTimer);
+    if (this.readyTimer) clearTimeout(this.readyTimer);
+    if (this.resumeTimer) clearTimeout(this.resumeTimer);
+    this.introTimer = null;
+    this.readyTimer = null;
+    this.resumeTimer = null;
+    this.phase = null;
+    simulateMatchRemainder(this.asHost());
+    await this.finish();
+    return true;
   }
 
   cancel(): void {

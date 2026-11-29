@@ -264,6 +264,10 @@ function StandardGameLayoutInner({
         foundCount={timeAttack ? foundCount : null}
         heardCount={timeAttack ? heardCount : null}
         testMatch={testMatch}
+        showFinishTest={testMatch && phase !== 'ended'}
+        onFinishTest={() => {
+          if (roomId) socket.emit('game:finish_test', { roomId });
+        }}
       />
 
       <div className="relative flex min-h-0 flex-1 overflow-hidden">

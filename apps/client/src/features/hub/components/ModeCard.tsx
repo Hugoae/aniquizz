@@ -82,7 +82,7 @@ function ModeCardContent({ mode, interactive }: { mode: ModeCardData; interactiv
   );
 }
 
-const cardShellClass =
+export const modeCardShellClass =
   'glass-card relative flex h-full min-h-[300px] animate-fade-in flex-col overflow-hidden p-10 text-left';
 
 export function ModeCard({ mode, index, onSelect, blocked = false, onBlocked }: ModeCardProps) {
@@ -94,7 +94,7 @@ export function ModeCard({ mode, index, onSelect, blocked = false, onBlocked }: 
         aria-disabled="true"
         aria-label={`${mode.title} — ${mode.description}`}
         style={animationStyle}
-        className={cn(cardShellClass, 'cursor-not-allowed opacity-60 grayscale-[0.3]')}
+        className={cn(modeCardShellClass, 'cursor-not-allowed opacity-60 grayscale-[0.3]')}
       >
         <ModeCardContent mode={mode} interactive={false} />
       </div>
@@ -114,7 +114,7 @@ export function ModeCard({ mode, index, onSelect, blocked = false, onBlocked }: 
       aria-label={`${mode.title} — ${mode.description}`}
       style={animationStyle}
       className={cn(
-        cardShellClass,
+        modeCardShellClass,
         blocked
           ? 'cursor-not-allowed opacity-60 grayscale-[0.35]'
           : 'group cursor-pointer transition-all hover-lift hover-glow',

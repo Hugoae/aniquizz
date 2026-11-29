@@ -6,6 +6,7 @@ import { homeEn } from '@/lib/i18n/locales/en/home';
 import { hubEn } from '@/lib/i18n/locales/en/hub';
 import { leaderboardEn } from '@/lib/i18n/locales/en/leaderboard';
 import { libraryEn } from '@/lib/i18n/locales/en/library';
+import { bracketEn } from '@/lib/i18n/locales/en/bracket';
 import { likesEn } from '@/lib/i18n/locales/en/likes';
 import { profileEn } from '@/lib/i18n/locales/en/profile';
 import { settingsEn } from '@/lib/i18n/locales/en/settings';
@@ -17,6 +18,7 @@ import { homeFr } from '@/lib/i18n/locales/fr/home';
 import { hubFr } from '@/lib/i18n/locales/fr/hub';
 import { leaderboardFr } from '@/lib/i18n/locales/fr/leaderboard';
 import { libraryFr } from '@/lib/i18n/locales/fr/library';
+import { bracketFr } from '@/lib/i18n/locales/fr/bracket';
 import { likesFr } from '@/lib/i18n/locales/fr/likes';
 import { profileFr } from '@/lib/i18n/locales/fr/profile';
 import { settingsFr } from '@/lib/i18n/locales/fr/settings';
@@ -30,6 +32,7 @@ export const I18N_NAMESPACES = [
   'daily',
   'game',
   'library',
+  'bracket',
   'profile',
   'leaderboard',
   'likes',
@@ -44,6 +47,7 @@ export const resourcesFr = {
   daily: dailyFr,
   game: gameFr,
   library: libraryFr,
+  bracket: bracketFr,
   profile: profileFr,
   leaderboard: leaderboardFr,
   likes: likesFr,
@@ -58,6 +62,7 @@ export const resourcesEn = {
   daily: dailyEn,
   game: gameEn,
   library: libraryEn,
+  bracket: bracketEn,
   profile: profileEn,
   leaderboard: leaderboardEn,
   likes: likesEn,

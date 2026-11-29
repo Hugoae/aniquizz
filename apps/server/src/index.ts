@@ -7,6 +7,8 @@ import { registerShutdownHandlers } from './core/shutdown';
 import { registerHealthRoute } from './routes/health';
 import { registerLeaderboardRoute } from './routes/leaderboard';
 import { registerLibraryRoutes } from './routes/library';
+import { registerBracketRoutes } from './routes/bracket';
+import { registerCoverRoutes } from './routes/coverProxy';
 import { registerSuggestionRoutes } from './routes/suggestions';
 import { registerAdminRoutes } from './modules/admin/adminRoutes';
 import { registerPlaylistRoutes } from './routes/playlists';
@@ -33,6 +35,8 @@ async function main() {
     registerHealthRoute(app, io, () => gameManager);
     registerLeaderboardRoute(app);
     registerLibraryRoutes(app);
+    registerBracketRoutes(app);
+    registerCoverRoutes(app);
     registerSuggestionRoutes(app);
     registerPlaylistRoutes(app);
     registerDailyRoutes(app);

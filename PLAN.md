@@ -2,23 +2,23 @@
 
 Versioning: **year-based** (`26.x` = 2026). Patch = small fixes; minor = planned updates.
 
-| Version    | Status         | Summary                                                                                                                                                    |
-| ---------- | -------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **26.0**   | 🚀 Launch      | Full refactor shipped (Phases 0–10). Standard mode, friends, XP, admin, perf, legal/SEO baseline.                                                          |
-| **26.1**   | ✅ Shipped     | Account + AniList UX + lobby depth (video modes, song start, rules panel, admin lobby bots). Tag `26.1` (2026-07-10).                                      |
-| **26.2**   | ✅ Shipped     | Librairie + MyAnimeList + UX/perf polish. Tag `26.2` (2026-07-12).                                                                                         |
-| **26.3**   | ✅ Shipped     | Engine tests + doc · GameForm full-screen · **Sprint** · release content                                                                                   |
-| **26.4**   | ✅ Shipped     | Song likes, suggestions, library views, community leaderboard                                                                                              |
-| **26.5**   | ✅ Shipped     | Endings, staff playlists, product-audit hardening — tag `26.5`, commit `89c7627`                                                                           |
-| **26.6**   | ✅ Shipped     | Quiz du jour · player settings · Ko-fi · artist precision — tag `26.6` (2026-09-15)                                                                        |
-| **26.6.1** | ✅ Shipped     | Reveal answer-type icon · reveal = min(guess, 15s) — `52ce827`. Home / menu life dropped.                                                                  |
-| **26.6.2** | ✅ Shipped     | Volume persist across reload · header XP ring after matches. No `SITE_VERSION` bump.                                                                       |
-| **26.7**   | 🔄 In progress | **Vitesse** ✅ · **Chrono** ✅ · **Admin rework** ✅ · answer cues + licence ✅ · news id 9 (2026-10-11) + footer `v26.7` ✅. Pokédex found bar dropped.   |
-| **26.7.1** | 🔄 In progress | **Prime de série** on Contre-la-montre (solo + versus). Admin play tops persist per title. Podium ties overlap. News id 10 (2026-10-18), footer `v26.7.1`. |
-| **26.8**   | 🔄 In progress | Config walkthrough on every setup, plus solo Évolutif: the excerpt grows 0.25 s → 15 s.                                                                    |
-| **26.9**   | 🔄 In progress | Succès and English closed. News id 12, footer `v26.9`. Song of the day moved to 26.10. Not tagged.                                                         |
-| **26.10**  | 🔮 Planned     | Song of the day. The work is in the tree and stays hidden until this version.                                                                              |
-| **26.x+**  | 🔮 Backlog     | Competitive, user playlists, profile charts, etc.                                                                                                          |
+| Version    | Status         | Summary                                                                                                                                                                        |
+| ---------- | -------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| **26.0**   | 🚀 Launch      | Full refactor shipped (Phases 0–10). Standard mode, friends, XP, admin, perf, legal/SEO baseline.                                                                              |
+| **26.1**   | ✅ Shipped     | Account + AniList UX + lobby depth (video modes, song start, rules panel, admin lobby bots). Tag `26.1` (2026-07-10).                                                          |
+| **26.2**   | ✅ Shipped     | Librairie + MyAnimeList + UX/perf polish. Tag `26.2` (2026-07-12).                                                                                                             |
+| **26.3**   | ✅ Shipped     | Engine tests + doc · GameForm full-screen · **Sprint** · release content                                                                                                       |
+| **26.4**   | ✅ Shipped     | Song likes, suggestions, library views, community leaderboard                                                                                                                  |
+| **26.5**   | ✅ Shipped     | Endings, staff playlists, product-audit hardening — tag `26.5`, commit `89c7627`                                                                                               |
+| **26.6**   | ✅ Shipped     | Quiz du jour · player settings · Ko-fi · artist precision — tag `26.6` (2026-09-15)                                                                                            |
+| **26.6.1** | ✅ Shipped     | Reveal answer-type icon · reveal = min(guess, 15s) — `52ce827`. Home / menu life dropped.                                                                                      |
+| **26.6.2** | ✅ Shipped     | Volume persist across reload · header XP ring after matches. No `SITE_VERSION` bump.                                                                                           |
+| **26.7**   | 🔄 In progress | **Vitesse** ✅ · **Chrono** ✅ · **Admin rework** ✅ · answer cues + licence ✅ · news id 9 (2026-10-11) + footer `v26.7` ✅. Pokédex found bar dropped.                       |
+| **26.7.1** | 🔄 In progress | **Prime de série** on Contre-la-montre (solo + versus). Admin play tops persist per title. Podium ties overlap. News id 10 (2026-10-18), footer `v26.7.1`.                     |
+| **26.8**   | 🔄 In progress | Config walkthrough on every setup, plus solo Évolutif: the excerpt grows 0.25 s → 15 s.                                                                                        |
+| **26.9**   | 🔄 In progress | Succès and English closed. News id 12, footer `v26.9`. Not tagged. The library refresh moved to 26.10.                                                                         |
+| **26.10**  | 🔄 In progress | Library browsing refresh. Song of the day stays hidden. Personal song bracket is on the Play menu. News id 13 dated 30 November, footer `v26.10`, no roadmap card. Not tagged. |
+| **26.x+**  | 🔮 Backlog     | Competitive, user playlists, profile charts, etc.                                                                                                                              |
 
 **Conventions:** code/docs/commits in English · player UI French and English (French is the source; see `AGENTS.md` § Languages) · admin and server errors stay French · player identity = JWT `userId` · review at each update boundary.
 
@@ -576,7 +576,22 @@ How to add a string, and what must stay French, is in [`AGENTS.md`](./AGENTS.md)
 
 ---
 
-## Update 26.10 — Song of the day
+## Update 26.10 — Library browsing, song of the day, personal bracket
+
+### 1. Library browsing refresh (2026-11-25)
+
+Moved here from 26.9. The library keeps its existing catalogue and player data. The refresh makes it feel like one music library: a wide catalogue header and search, three clear browse modes (Franchise, Anime, Songs), and filters kept in a separate panel. Franchise, anime, and song listings share the same song row actions and metadata. Selecting a title or its listen action opens the centered player and starts playback. The player can move through the current anime, franchise, or search results, including across result pages. Search, view, filters, sorting, pagination, and the selected song stay reflected in the URL, with browser back and forward restoring the browse state. View responses are cached for quick switching.
+
+- [x] Desktop and mobile browsing layouts, including a dedicated mobile filters dialog.
+- [x] Consistent song rows and actions across views, larger franchise artwork, and non-stretching anime cards without popularity metadata.
+- [x] Centered player with automatic playback and previous/next navigation through the active anime, franchise, or results.
+- [x] Remove the old inline preview player and cache browse responses for faster view switches.
+- [x] French and English copy, removable active filters, and search-result heading.
+- [x] Keep player details and navigation available in short landscape windows, wrap mobile hero stats, and bound pagination with stable title ordering.
+- [x] Connected browser smoke on desktop and mobile: browse modes, filtering, search, favorites, history navigation, panel open/close, automatic playback, and previous/next navigation at a page boundary.
+- [x] Scoped client checks, build, graph refresh, and review screenshot.
+
+### 2. Song of the day
 
 Built during 26.9 and pulled from that release. The code stays. The homepage card and the admin editor are not mounted, so nothing shows until this version.
 
@@ -591,6 +606,19 @@ A discovery card on the right side of the home page, in the empty margin, from t
 - [ ] Mount the homepage card and the admin editor. Not part of 26.9.
 - [x] Commit, hidden. The homepage card and the admin editor stay unmounted.
 - [ ] Not tagged. The public release waits until the card is mounted.
+
+### 3. Personal song bracket
+
+Stage 1 is in the tree and opened from the Play menu at `/play/bracket`. Spec: [`docs/game/song-bracket-tournaments.md`](./docs/game/song-bracket-tournaments.md). Community votes and the five-song team tiebreak stay later stages in that document.
+
+- [x] Signed-in HTTP bracket. No XP, medal, or SongHistory write.
+- [x] Catalogue or up to twelve franchises, openings and optional endings, difficulties, watched list, sizes 8–256.
+- [x] One database write per choice. Three brackets in progress, 100 creations per rolling day. Abandoned and test brackets stay out of the public rate.
+- [x] Full playback, per-lane mute and volume, undo, random, final board, and a PNG of that board.
+- [x] Like on the song card. A like does not choose the song. The same heart is on a match reveal, including a test match, and on each recap row.
+- [x] Setup choices survive a refresh only for the current server process. A restart clears them.
+- [x] Play-menu card with the bracket mark, a green tile, and a New pill. The old library address redirects.
+- [ ] Not tagged. News id 13 is dated 30 November 2026. Footer `v26.10`. No roadmap card. Song of the day stays unmounted.
 
 ---
 

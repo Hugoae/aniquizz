@@ -1,6 +1,6 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
-import { MAX_NESTED_SONGS_PER_ANIME } from '@aniquizz/shared';
+import { MAX_LIBRARY_PAGE, MAX_NESTED_SONGS_PER_ANIME } from '@aniquizz/shared';
 import { createServerBundle, type ServerBundle } from '../test/createServerBundle';
 import { hasIntegrationEnv } from '../test/env';
 import { clearLibraryMetaCache } from '../modules/catalogue/libraryMeta';
@@ -24,6 +24,21 @@ describe.skipIf(!hasIntegrationEnv)('library integration', () => {
     expect(res.status).toBe(200);
     const meta = (await res.json()) as { totalSongs: number };
     expect(meta.totalSongs).toBeGreaterThan(0);
+  });
+
+  it('rejects pages above the shared library page limit', async () => {
+    const page = MAX_LIBRARY_PAGE + 1;
+    const endpoints = [
+      `/library/tree?page=${page}`,
+      `/library/animes?page=${page}`,
+      `/library/songs?page=${page}`,
+      `/library/users/00000000-0000-4000-8000-000000000001/favorites?page=${page}`,
+    ];
+
+    for (const endpoint of endpoints) {
+      const response = await fetch(`${bundle.url}${endpoint}`);
+      expect(response.status).toBe(400);
+    }
   });
 
   it('GET /library/tree returns franchise groups with songs', async () => {
@@ -58,17 +73,34 @@ describe.skipIf(!hasIntegrationEnv)('library integration', () => {
     expect(names).toEqual(sorted);
   });
 
-  it('GET /library/tree?q=naruto switches to search pagination mode', async () => {
+  it('GET /library/tree?q=naruto ranks Naruto first and keeps each franchise whole', async () => {
     const res = await fetch(`${bundle.url}/library/tree?q=naruto&pageSize=5`);
     expect(res.status).toBe(200);
     const body = (await res.json()) as {
       view?: string;
+      groups: Array<{ id: number | null; name: string; songCount: number }>;
       pagination: { totalItems: number; pageSize: number };
       totalSongs: number;
     };
-    expect(body.view).toBe('search');
-    expect(body.pagination.totalItems).toBe(body.totalSongs);
-    expect(body.pagination.pageSize).toBe(5);
+    expect(body.view).toBe('tree');
+    expect(body.groups[0]?.name).toBe('Naruto');
+    expect(body.pagination.totalItems).toBeLessThan(body.totalSongs);
+    expect(new Set(body.groups.map((group) => group.id)).size).toBe(body.groups.length);
+
+    const page2 = await fetch(`${bundle.url}/library/tree?q=naruto&pageSize=5&page=2`);
+    const next = (await page2.json()) as { groups: Array<{ id: number | null }> };
+    const firstIds = new Set(body.groups.map((group) => group.id));
+    for (const group of next.groups) expect(firstIds.has(group.id)).toBe(false);
+
+    const animes = await fetch(`${bundle.url}/library/animes?q=naruto&pageSize=5`);
+    const animeBody = (await animes.json()) as { animes: Array<{ name: string }> };
+    expect(animeBody.animes[0]?.name.toLocaleLowerCase().startsWith('naruto')).toBe(true);
+
+    const songs = await fetch(`${bundle.url}/library/songs?q=naruto&pageSize=5&sort=title`);
+    const songBody = (await songs.json()) as {
+      songs: Array<{ franchise: { name: string } | null }>;
+    };
+    expect(songBody.songs[0]?.franchise?.name.toLocaleLowerCase().startsWith('naruto')).toBe(true);
   });
 
   it('GET /library/tree?songType=OP,ED accepts multiple song types', async () => {

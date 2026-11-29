@@ -44,6 +44,12 @@ enum Difficulty {
   HARD
 }
 
+enum BracketStatus {
+  IN_PROGRESS
+  COMPLETED
+  ABANDONED
+}
+
 enum GameMode {
   STANDARD
   SPRINT
@@ -202,6 +208,9 @@ model Profile {
   reviewedDailyChallenges DailyChallenge[] @relation("DailyReviewer")
   staffAuditAsActor  StaffAuditLog[] @relation("StaffAuditActor")
   staffAuditAsTarget StaffAuditLog[] @relation("StaffAuditTarget")
+  songBrackets       SongBracket[]
+  songBracketPicks   SongBracketPick[]
+  songBracketCreations SongBracketCreation[]
 
   @@index([xp(sort: Desc), level(sort: Desc)])
   @@index([gamesWon(sort: Desc)])
@@ -402,6 +411,13 @@ model Song {
   thematicPlaylists ThematicPlaylistSong[]
   dailyRounds       DailyChallengeRound[]
   featuredDays      SongOfTheDay[]
+  bracketSlots      SongBracketSlot[]
+  bracketReserves   SongBracketReserve[]
+  bracketDuelsA     SongBracketDuel[] @relation("BracketDuelSongA")
+  bracketDuelsB     SongBracketDuel[] @relation("BracketDuelSongB")
+  championBrackets  SongBracket[]     @relation("BracketChampion")
+  bracketPicksWon   SongBracketPick[] @relation("BracketPickWinner")
+  bracketPicksLost  SongBracketPick[] @relation("BracketPickLoser")
 
   @@index([animeId])
   @@index([downloadStatus])
@@ -438,6 +454,120 @@ model SongOfTheDay {
   song Song @relation(fields: [songId], references: [id], onDelete: Cascade)
 
   @@index([songId])
+}
+
+/// Personal song bracket. Server-only. A bracket does not write SongHistory, XP, or medals.
+model SongBracket {
+  id                     String        @id @default(uuid())
+  ownerId                String
+  owner                  Profile       @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+  status                 BracketStatus @default(IN_PROGRESS)
+  revision               Int           @default(0)
+  frameSize              Int
+  byeCount               Int
+  filters                Json
+  variety                Boolean       @default(false)
+  /// Diagnostic only. Slot rows are the source of truth for order.
+  seed                   String
+  countsTowardAggregates Boolean       @default(false)
+  /// Admin practice run. Never counted in public rates or creation caps.
+  testBracket            Boolean       @default(false)
+  championSongId         Int?
+  champion               Song?         @relation("BracketChampion", fields: [championSongId], references: [id], onDelete: SetNull)
+  createdAt              DateTime      @default(now())
+  updatedAt              DateTime      @updatedAt
+  completedAt            DateTime?
+  abandonedAt            DateTime?
+
+  slots   SongBracketSlot[]
+  reserve SongBracketReserve[]
+  duels   SongBracketDuel[]
+
+  @@index([ownerId, status])
+  @@index([ownerId, createdAt])
+  @@index([championSongId])
+}
+
+model SongBracketSlot {
+  id                String      @id @default(uuid())
+  bracketId         String
+  bracket           SongBracket @relation(fields: [bracketId], references: [id], onDelete: Cascade)
+  slotIndex          Int
+  songId             Int
+  song               Song        @relation(fields: [songId], references: [id])
+  bye                Boolean     @default(false)
+  replacedFromSongId Int?
+
+  @@unique([bracketId, slotIndex])
+  @@index([bracketId])
+  @@index([songId])
+}
+
+model SongBracketReserve {
+  id        String      @id @default(uuid())
+  bracketId String
+  bracket   SongBracket @relation(fields: [bracketId], references: [id], onDelete: Cascade)
+  songId    Int
+  song      Song        @relation(fields: [songId], references: [id])
+  consumed  Boolean     @default(false)
+
+  @@unique([bracketId, songId])
+  @@index([bracketId])
+}
+
+model SongBracketDuel {
+  id           String      @id @default(uuid())
+  bracketId    String
+  bracket      SongBracket @relation(fields: [bracketId], references: [id], onDelete: Cascade)
+  round        Int
+  indexInRound Int
+  songAId      Int
+  songBId      Int?
+  winnerSongId Int?
+  bye          Boolean     @default(false)
+  songA        Song        @relation("BracketDuelSongA", fields: [songAId], references: [id])
+  songB        Song?       @relation("BracketDuelSongB", fields: [songBId], references: [id])
+
+  @@unique([bracketId, round, indexInRound])
+  @@index([bracketId])
+  @@index([songAId])
+  @@index([songBId])
+}
+
+/// One real duel choice. Written when the player picks.
+/// `bracketId` is not a foreign key: deleting the bracket keeps the row.
+/// `counted` is true for every real duel of a non-test bracket. Test brackets and byes never write a row.
+/// Abandon clears `counted` so those choices stay stored and stay out of the rate.
+model SongBracketPick {
+  id           String    @id @default(uuid())
+  profileId    String
+  profile      Profile   @relation(fields: [profileId], references: [id], onDelete: Cascade)
+  bracketId    String
+  round        Int
+  indexInRound Int
+  winnerSongId Int
+  loserSongId  Int
+  winner       Song      @relation("BracketPickWinner", fields: [winnerSongId], references: [id], onDelete: Restrict)
+  loser        Song      @relation("BracketPickLoser", fields: [loserSongId], references: [id], onDelete: Restrict)
+  counted      Boolean   @default(false)
+  countedAt    DateTime?
+  createdAt    DateTime  @default(now())
+
+  @@unique([bracketId, round, indexInRound])
+  @@index([profileId, countedAt])
+  @@index([winnerSongId])
+  @@index([loserSongId])
+}
+
+/// One non-test creation. Survives bracket deletion so the rolling 24h cap still counts it.
+model SongBracketCreation {
+  id        String   @id @default(uuid())
+  ownerId   String
+  owner     Profile  @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+  bracketId String   @unique
+  createdAt DateTime @default(now())
+
+  @@index([ownerId, createdAt])
 }
 
 /// User-curated favorite songs (explicit like — distinct from SongHistory "heard").

@@ -6,6 +6,38 @@ export interface NewsEnEntry {
 }
 
 export const NEWS_EN: Record<number, NewsEnEntry> = {
+  13: {
+    title: 'Update v26.10 — Song bracket, a new library, and full screen',
+    description:
+      'Two clips face off down to a single title. The library is easier to browse, and the site can fill the screen.',
+    content:
+      '**Song bracket**\n' +
+      '• A large green card joins Solo and Multiplayer on the mode screen, with a New pill. This is not a match: no score, no XP, no medal.\n' +
+      '• Two clips play in full, each in its own player. You keep the one you prefer. The winner goes on, down to a single title.\n' +
+      '• The draw takes the whole catalogue, or one to twelve franchises. They sit under the search, and each one leaves with its cross.\n' +
+      '• The type starts on openings. You can add endings. All three difficulties are offered, and the draw can stay with the anime you have seen.\n' +
+      '• Variety, when it can, avoids pairing two clips from the same anime in the first round.\n' +
+      '• Brackets run from 8 to 256 songs. When there are fewer songs than seats, some skip the first round.\n' +
+      '• Each player has its own volume and mute. You move through the song. Nothing loops.\n' +
+      '• A click on the card keeps the song. Undo returns to the last choice. Random decides for you.\n' +
+      '• The round name follows the board: final, semifinals, quarterfinals, then the rounds before.\n' +
+      '• The champion screen plays the winning title again. The final board zooms, pans, and downloads as an image.\n' +
+      '• The heart sits on the song card. Liking a title does not pick it.\n' +
+      '• Your brackets stay in the list: in progress or finished, the song count, the winner, and a way to resume, abandon, or delete.\n\n' +
+      '**Likes**\n' +
+      '• The heart stays on the card when a song is revealed, including a test match.\n' +
+      '• It is also on every row of the recap, in solo, in multiplayer, and in the daily quiz.\n\n' +
+      '**Library**\n' +
+      '• The header is wider. Search stays put while you change view.\n' +
+      '• Three views: franchises, anime, and songs. A song row always shows the same detail: discovery, like, title, artist, listen, and favorite.\n' +
+      '• Filters have their own panel. On a small screen they open in a dedicated window.\n' +
+      '• Choosing a song opens a player in the center and starts playback. Previous and next follow the anime, the franchise, or the results, including across pages.\n' +
+      '• A search puts a name that starts with your text first, then a name that contains it later.\n' +
+      '• The view, the filters, the page, and the chosen song stay in the address: going back restores them.\n\n' +
+      '**Full screen**\n' +
+      '• An icon-only button joins the header, next to the language. It puts the site in full screen, and the same button leaves it.\n\n' +
+      'An update for settling your themes, finding a song faster, and filling the screen. Enjoy the bracket!',
+  },
   12: {
     title: 'Update v26.9 — Achievements and English',
     description:

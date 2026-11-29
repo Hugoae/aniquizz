@@ -12,6 +12,7 @@ const importers = {
   suggestions: () => import('@/features/suggestions/pages/Suggestions'),
   leaderboard: () => import('@/pages/Leaderboard'),
   daily: () => import('@/features/daily/pages/DailyPage'),
+  bracket: () => import('@/features/bracket/pages/BracketSetupPage'),
 } as const;
 
 type RouteKey = keyof typeof importers;

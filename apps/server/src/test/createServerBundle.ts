@@ -10,6 +10,8 @@ import { GameManager } from '../modules/game/gameManager';
 import { SocketManager } from '../core/SocketManager';
 import { registerHealthRoute } from '../routes/health';
 import { registerLibraryRoutes } from '../routes/library';
+import { registerBracketRoutes } from '../routes/bracket';
+import { registerCoverRoutes } from '../routes/coverProxy';
 import { registerSuggestionRoutes } from '../routes/suggestions';
 import { registerLeaderboardRoute } from '../routes/leaderboard';
 import { registerAdminRoutes } from '../modules/admin/adminRoutes';
@@ -48,6 +50,8 @@ export async function createServerBundle(): Promise<ServerBundle> {
   const gameManager = new GameManager(io);
   registerHealthRoute(app, io, () => gameManager);
   registerLibraryRoutes(app);
+  registerBracketRoutes(app);
+  registerCoverRoutes(app);
   registerSuggestionRoutes(app);
   registerPlaylistRoutes(app);
   registerDailyRoutes(app);

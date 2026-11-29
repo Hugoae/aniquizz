@@ -73,6 +73,10 @@ export const libraryApi = {
     request<LibraryAnimesResponse>(`/library/animes${toQuery(params)}`),
   tree: (params: LibraryBrowseParams = {}) =>
     request<LibraryTreeResponse>(`/library/tree${toQuery(params)}`),
+  franchises: (q: string) =>
+    request<{ franchises: Array<{ id: number; name: string }> }>(
+      `/library/franchises?q=${encodeURIComponent(q)}`,
+    ),
   likedIds: () => request<SongLikesIdsResponse>('/library/likes/ids'),
   pinnedIds: () => request<ProfilePinnedSongsResponse>('/library/likes/pinned'),
   setPinnedSongs: (songIds: number[]) =>

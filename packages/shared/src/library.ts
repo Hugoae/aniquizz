@@ -121,6 +121,9 @@ export interface LibraryBrowseParams {
 /** Nested tree/anime lists cap payload per title (One Piece OPs+EDs, etc.). */
 export const MAX_NESTED_SONGS_PER_ANIME = 24;
 
+/** Bound offset pagination across the client URL and public browse API. */
+export const MAX_LIBRARY_PAGE = 1_000;
+
 /** Songs view page size when filtering a single anime (virtualized; not the tree cap). */
 export const LIBRARY_ANIME_SONGS_PAGE_SIZE = 96;
 
@@ -163,7 +166,7 @@ export interface LibraryTreeResponse {
   pagination: LibraryPagination;
   /** Total playable songs matching the current filters (all pages). */
   totalSongs: number;
-  /** `search` = flat song pagination regrouped for the tree UI when `q` is set. */
+  /** `search` is only the liked-recent song page. A text query stays `tree`: one franchise per row. */
   view?: 'tree' | 'search';
 }
 

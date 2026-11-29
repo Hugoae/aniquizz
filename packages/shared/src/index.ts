@@ -34,6 +34,7 @@ export * from './timeAttackRace';
 export * from './events';
 export * from './socketPayloads';
 export * from './library';
+export * from './bracket';
 export * from './catalogueSearch';
 export * from './suggestions';
 export * from './leaderboard';

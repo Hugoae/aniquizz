@@ -12,6 +12,10 @@ export const HTTP_RATE_LIMITS = {
   userMutation: { max: 30, windowMs: 60_000 },
   /** Answer + next + a few retries across five rounds without starving the loop. */
   dailyPlay: { max: 80, windowMs: 60_000 },
+  /** A 128-song bracket is 127 choices, plus undo and the occasional retry. */
+  bracketPlay: { max: 180, windowMs: 60_000 },
+  /** One bracket export can ask for every cover. */
+  coverProxy: { max: 400, windowMs: 60_000 },
   suggestionCreate: { max: 5, windowMs: 24 * 60 * 60 * 1000 },
   /** Staff REST under /admin (per JWT userId). claim-admin is not in this bucket. */
   adminStaff: { max: 90, windowMs: 60_000 },

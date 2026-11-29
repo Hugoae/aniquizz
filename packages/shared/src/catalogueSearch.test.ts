@@ -1,5 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import { parseCatalogueSearchQuery, resolveCatalogueSongTypes } from './catalogueSearch';
+import {
+  librarySearchRank,
+  orderByLibrarySearch,
+  parseCatalogueSearchQuery,
+  resolveCatalogueSongTypes,
+} from './catalogueSearch';
 
 describe('parseCatalogueSearchQuery', () => {
   it('splits bleach ED5 into anime text, ending, and sequence', () => {
@@ -73,6 +78,33 @@ describe('parseCatalogueSearchQuery', () => {
       songType: 'OP',
       sequence: 1,
     });
+  });
+});
+
+describe('librarySearchRank', () => {
+  it('puts a name that starts with the query ahead of a later word', () => {
+    expect(librarySearchRank('Naruto', 'naruto')).toBe(0);
+    expect(librarySearchRank('Naruto Shippuden', 'naruto')).toBe(0);
+    expect(librarySearchRank('Boruto: Naruto Next Generations', 'naruto')).toBe(1);
+    expect(librarySearchRank('Xnaruto', 'naruto')).toBe(2);
+    expect(librarySearchRank('One Piece', 'naruto')).toBe(3);
+  });
+
+  it('orders franchise rows by that rank before the catalogue sort', () => {
+    const ordered = orderByLibrarySearch(
+      [
+        { name: 'Boruto: Naruto Next Generations', popularity: 100 },
+        { name: 'Naruto', popularity: 10 },
+        { name: 'Something else', popularity: 1000 },
+      ],
+      'naruto',
+      'franchise',
+    );
+    expect(ordered.map((item) => item.name)).toEqual([
+      'Naruto',
+      'Boruto: Naruto Next Generations',
+      'Something else',
+    ]);
   });
 });
 

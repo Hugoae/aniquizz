@@ -1,3 +1,4 @@
+import type { CSSProperties } from 'react';
 import { ExternalLink, Calendar, Music2, User, Star, Check, HelpCircle, Film } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { pick } from '@/lib/i18n/text';
@@ -33,6 +34,44 @@ interface SongInfoCardProps {
   showLikeButton?: boolean;
   /** `card` = tall side panel; `band` = compact horizontal strip under the video. */
   variant?: 'card' | 'band';
+}
+
+function AnimeTitle({
+  animeName,
+  siteUrl,
+  className,
+  style,
+  iconClassName,
+}: {
+  animeName: string;
+  siteUrl?: string;
+  className: string;
+  style?: CSSProperties;
+  iconClassName: string;
+}) {
+  if (!siteUrl) {
+    return (
+      <p className={className} style={style}>
+        {animeName}
+      </p>
+    );
+  }
+  return (
+    <a
+      href={siteUrl}
+      target="_blank"
+      rel="noopener noreferrer"
+      className={cn(
+        className,
+        'underline-offset-4 transition-colors hover:text-primary hover:underline',
+      )}
+      style={style}
+      title={pick('Voir sur AniList', 'View on AniList')}
+    >
+      {animeName}
+      <ExternalLink className={iconClassName} />
+    </a>
+  );
 }
 
 function MetaPills({
@@ -213,8 +252,8 @@ export function SongInfoCard({
               </div>
             )}
             {showLikeButton && songId != null && (
-              <div className="absolute bottom-1.5 right-1.5 z-30">
-                <SongLikeButton songId={songId} size="md" className="shadow-lg" />
+              <div className="pointer-events-auto absolute bottom-1.5 right-1.5 z-30">
+                <SongLikeButton songId={songId} size="md" stopPropagation className="shadow-lg" />
               </div>
             )}
           </div>
@@ -228,16 +267,12 @@ export function SongInfoCard({
             </div>
           )}
 
-          <a
-            href={siteUrl || '#'}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="line-clamp-1 text-lg font-black leading-tight text-foreground underline-offset-4 transition-colors hover:text-primary hover:underline"
-            title={pick('Voir sur AniList', 'View on AniList')}
-          >
-            {animeName}
-            <ExternalLink className="relative -top-0.5 ml-1.5 inline h-3 w-3 opacity-50" />
-          </a>
+          <AnimeTitle
+            animeName={animeName}
+            siteUrl={siteUrl}
+            className="line-clamp-1 text-lg font-black leading-tight text-foreground"
+            iconClassName="relative -top-0.5 ml-1.5 inline h-3 w-3 opacity-50"
+          />
 
           <div className="flex min-w-0 items-center gap-2 text-sm">
             <Music2 className="h-3.5 w-3.5 shrink-0 text-primary" />
@@ -262,8 +297,8 @@ export function SongInfoCard({
           </div>
         </div>
         {showLikeButton && songId != null && !coverImage && (
-          <div className="flex shrink-0 items-center pr-3">
-            <SongLikeButton songId={songId} size="md" className="shadow-lg" />
+          <div className="pointer-events-auto flex shrink-0 items-center pr-3">
+            <SongLikeButton songId={songId} size="md" stopPropagation className="shadow-lg" />
           </div>
         )}
       </div>
@@ -283,17 +318,13 @@ export function SongInfoCard({
           </div>
         )}
 
-        <a
-          href={siteUrl || '#'}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="mb-2 block line-clamp-2 text-xl font-black leading-tight text-foreground underline-offset-4 transition-all hover:text-primary hover:underline"
-          title={pick('Voir sur AniList', 'View on AniList')}
+        <AnimeTitle
+          animeName={animeName}
+          siteUrl={siteUrl}
+          className="mb-2 block line-clamp-2 text-xl font-black leading-tight text-foreground"
+          iconClassName="relative -top-0.5 ml-1.5 inline h-3.5 w-3.5 opacity-50"
           style={accent ? { textShadow: `0 0 24px ${accent}33` } : undefined}
-        >
-          {animeName}
-          <ExternalLink className="relative -top-0.5 ml-1.5 inline h-3.5 w-3.5 opacity-50" />
-        </a>
+        />
 
         <div
           className="mb-2 flex flex-col gap-1 border-l-2 pl-2"
@@ -355,8 +386,8 @@ export function SongInfoCard({
         )}
 
         {showLikeButton && songId != null && (
-          <div className="absolute bottom-2 right-2 z-30">
-            <SongLikeButton songId={songId} size="lg" className="shadow-lg" />
+          <div className="pointer-events-auto absolute bottom-2 right-2 z-30">
+            <SongLikeButton songId={songId} size="lg" stopPropagation className="shadow-lg" />
           </div>
         )}
       </div>

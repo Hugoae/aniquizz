@@ -33,6 +33,34 @@ export function localizedNewsTeaser<T extends { id: number; title: string; descr
 
 export const allNews: NewsItem[] = [
   {
+    id: 13,
+    title: 'Mise à jour v26.10 - Tournoi de sons, nouvelle librairie et plein écran',
+    description:
+      'Deux extraits s’affrontent jusqu’à un seul titre. Léger rework de la librairie quise parcourt plus clairement, et le site peut passer en plein écran.',
+    content:
+      '**Tournoi de sons**\n' +
+      '• Une carte rejoint Solo et Multijoueur sur l’écran des modes, ce n’est pas une partie : pas de score, pas d’XP, pas de médaille.\n' +
+      '• Deux extraits jouent en entier, chacun dans son lecteur. Vous gardez celui que vous préférez. Le gagnant passe au tour suivant, jusqu’à un seul titre.\n' +
+      '• Vous pouvez filtrer les sons pour le tournoi en prenant tout le catalogue, ou une à douze franchises précises, choisir la difficulté des sons, si vous avez vus les animés ou non etc.\n' +
+      '• La variété, quand elle le peut, évite d’opposer deux extraits du même anime dès le premier tour.\n' +
+      '• Les tableaux vont de 8 à 256 sons. S’il y a moins de sons que de places, certains passent le premier tour sans jouer.\n' +
+      '• Chaque lecteur a son volume et son muet. Vous avancez dans le morceau. Rien ne boucle.\n' +
+      '• Un clic sur la fiche garde le son. Annuler revient sur le dernier choix. Aléatoire tranche à votre place.\n' +
+      '• L’écran du champion rejoue le titre gagnant. Le tableau final se zoome, se déplace, et se télécharge en image.\n' +
+      '• Vos tournois restent dans la liste : en cours ou terminé, le nombre de sons, le vainqueur, et de quoi reprendre, abandonner ou supprimer.\n\n' +
+      '**Librairie**\n' +
+      '• L’en-tête s’élargit. La recherche reste en place pendant que vous changez de vue.\n' +
+      '• Trois vues : franchises, animes et sons. La ligne d’un son montre toujours le même détail : découverte, like, titre, artiste, écoute et favori.\n' +
+      '• Les filtres ont leur panneau. Sur un petit écran, ils s’ouvrent dans une fenêtre dédiée.\n' +
+      '• Choisir un son ouvre un lecteur au centre et lance la lecture. Précédent et suivant suivent l’anime, la franchise ou les résultats, y compris d’une page à l’autre.\n' +
+      '**Plein écran**\n' +
+      '• Un bouton, s’ajoute dans l’en-tête à côté de la langue. Il passe le site en plein écran, et le même bouton en sort.\n\n' +
+      "Une mise à jour qui vous donne la première version des tournois pour vous amuser à départager vos sons préférés, une librairie plus claire et plus agréable à parcourir, et un bouton pour profiter pleinement de tout l’écran. J'espère que vous l'apprécierez !\n" +
+      "J'aimerais vite sortir une prochaine mise à jour pour continuer d'améliorer les tournois avec notamment des features multijoueur/communautaires etc, tous vos retours sont appréciés !",
+    date: '2026-11-30T10:00:00Z',
+    type: 'update',
+  },
+  {
     id: 12,
     title: 'Mise à jour v26.9 - Succès et anglais',
     description:

@@ -20,6 +20,11 @@ export const hubEn = {
       badge: 'Soon',
       note: 'Ranked is on the way',
     },
+    bracket: {
+      title: 'Song bracket',
+      description: 'Two clips face off. You keep the one you prefer, down to a single title.',
+      badge: 'New',
+    },
   },
   joinTitleLead: 'Join a',
   joinTitleAccent: 'room',

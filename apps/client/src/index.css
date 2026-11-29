@@ -409,6 +409,91 @@
   animation: shake 0.45s ease-in-out;
 }
 
+@keyframes bracket-pick-pulse {
+  0% {
+    transform: scale(1);
+  }
+  30% {
+    transform: scale(1.07);
+  }
+  55% {
+    transform: scale(1.03);
+  }
+  78% {
+    transform: scale(1.065);
+  }
+  100% {
+    transform: scale(1.05);
+  }
+}
+.bracket-pick-pulse {
+  animation: bracket-pick-pulse 0.85s ease-out forwards;
+}
+
+@keyframes bracket-shake {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0);
+  }
+  12% {
+    transform: translate3d(-10px, 3px, 0) rotate(-0.4deg);
+  }
+  28% {
+    transform: translate3d(9px, -4px, 0) rotate(0.4deg);
+  }
+  44% {
+    transform: translate3d(-7px, 2px, 0) rotate(-0.25deg);
+  }
+  62% {
+    transform: translate3d(5px, -2px, 0) rotate(0.2deg);
+  }
+  80% {
+    transform: translate3d(-2px, 1px, 0);
+  }
+}
+.bracket-shake {
+  animation: bracket-shake 0.55s ease-in-out;
+}
+
+@keyframes bracket-undo-in {
+  0% {
+    opacity: 0;
+    transform: scale(0.96);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+.bracket-undo-in {
+  animation: bracket-undo-in 0.28s ease-out;
+}
+
+@keyframes bracket-spin-pop {
+  0% {
+    transform: scale(1);
+  }
+  45% {
+    transform: scale(1.05);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+.bracket-spin-pop {
+  animation: bracket-spin-pop 0.14s ease-out;
+}
+
+.bracket-duel-face {
+  transition:
+    opacity 0.4s ease,
+    transform 0.4s ease;
+}
+.bracket-duel-out {
+  opacity: 0;
+  transform: translateY(14px);
+}
+
 /* Brief green glow + lift when a player climbs the ranking. */
 @keyframes rank-flash {
   0% {

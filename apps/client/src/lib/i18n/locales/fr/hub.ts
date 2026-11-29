@@ -20,6 +20,12 @@ export const hubFr = {
       badge: 'Bientôt',
       note: 'Le classé arrive',
     },
+    bracket: {
+      title: 'Tournoi de sons',
+      description:
+        'Deux extraits s’affrontent. Vous gardez celui que vous préférez, jusqu’à un seul titre.',
+      badge: 'Nouveau',
+    },
   },
   joinTitleLead: 'Rejoindre un',
   joinTitleAccent: 'salon',

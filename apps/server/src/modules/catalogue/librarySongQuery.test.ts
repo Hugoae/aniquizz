@@ -4,7 +4,11 @@ vi.mock('@aniquizz/database', () => ({ prisma: {} }));
 vi.mock('./librarySearch', () => ({ resolveMatchingAnimeIdsForQuery: vi.fn() }));
 vi.mock('./songLikeService', () => ({ resolveLikedIds: vi.fn() }));
 
-import { buildLibrarySongWhere, shouldReturnEmptyPersonalBrowse } from './librarySongQuery';
+import {
+  buildLibrarySongWhere,
+  orderByForSort,
+  shouldReturnEmptyPersonalBrowse,
+} from './librarySongQuery';
 
 describe('buildLibrarySongWhere', () => {
   it('parses bleach ED5 into anime text, ending, and sequence', () => {
@@ -52,5 +56,11 @@ describe('buildLibrarySongWhere', () => {
         },
       ]),
     );
+  });
+});
+
+describe('orderByForSort', () => {
+  it('uses song id to keep equal titles stable across pages', () => {
+    expect(orderByForSort('title')).toEqual([{ title: 'asc' }, { id: 'asc' }]);
   });
 });

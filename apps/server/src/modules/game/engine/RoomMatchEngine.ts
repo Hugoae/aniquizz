@@ -16,6 +16,8 @@ export interface RoomMatchEngine {
   /** True for the whole finish/persist await so a relaunch cannot wipe scores. */
   readonly finishing: boolean;
   start(): Promise<boolean>;
+  /** Test matches only. Plays the rest out and opens the real end screen. */
+  finishTest(): Promise<boolean>;
   cancel(): void;
   handleAnswer(
     userId: string,

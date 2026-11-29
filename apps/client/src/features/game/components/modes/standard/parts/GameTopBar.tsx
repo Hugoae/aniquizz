@@ -31,6 +31,9 @@ interface GameTopBarProps {
   heardCount?: number | null;
   /** Admin test match: nothing from this run is saved. */
   testMatch?: boolean;
+  /** Red shortcut that opens this mode's end screen. Test matches only. */
+  showFinishTest?: boolean;
+  onFinishTest?: () => void;
 }
 
 export function GameTopBar({
@@ -50,6 +53,8 @@ export function GameTopBar({
   foundCount = null,
   heardCount = null,
   testMatch = false,
+  showFinishTest = false,
+  onFinishTest,
 }: GameTopBarProps) {
   const roundProgress = totalRounds > 0 ? (currentRound / totalRounds) * 100 : 0;
   const copy = useSettingsCopy();
@@ -76,6 +81,11 @@ export function GameTopBar({
           <LogOut className="h-4 w-4" />
           <span className="hidden md:inline">{pick('Quitter', 'Leave')}</span>
         </Button>
+        {showFinishTest ? (
+          <Button type="button" variant="destructive" size="sm" onClick={onFinishTest}>
+            {pick('Finir la partie', 'End the match')}
+          </Button>
+        ) : null}
         {showPause && (
           <Button
             variant={isGamePaused || isPausePending || showPauseTally ? 'secondary' : 'outline'}
