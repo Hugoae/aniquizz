@@ -145,6 +145,21 @@ export default function BracketSetupPage() {
   }, [navDraft]);
 
   useEffect(() => {
+    let cancelled = false;
+    void bracketApi
+      .list()
+      .then((body) => {
+        if (!cancelled) setBrackets(body.brackets);
+      })
+      .catch(() => {
+        if (!cancelled) setBrackets([]);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  useEffect(() => {
     if (scope === 'catalogue' || query.trim().length < 2) {
       setResults([]);
       return;
