@@ -97,8 +97,8 @@ export function BracketSetupForm(props: BracketSetupFormProps) {
   const { t } = useTranslation('bracket');
 
   return (
-    <div className="glass-card flex min-h-0 flex-1 flex-col px-5 pb-4 pt-4 md:px-6 md:pb-5 lg:px-8">
-      <div className="custom-scrollbar min-h-0 flex-1 space-y-3 overflow-y-auto pr-1">
+    <div className="glass-card flex flex-col px-5 pb-4 pt-4 md:px-6 md:pb-5 lg:px-8 [@media(min-height:920px)]:min-h-0 [@media(min-height:920px)]:flex-1">
+      <div className="space-y-3 [@media(min-height:920px)]:custom-scrollbar [@media(min-height:920px)]:min-h-0 [@media(min-height:920px)]:flex-1 [@media(min-height:920px)]:overflow-y-auto [@media(min-height:920px)]:pr-1">
         <section className="space-y-3">
           <SectionHeader icon={Target} title={t('scopeLabel')} />
           <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">

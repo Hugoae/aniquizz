@@ -291,7 +291,8 @@ export default function BracketSetupPage() {
         path={BRACKET_SETUP_PATH}
         noindex
       />
-      <div className="relative flex h-[100dvh] flex-col overflow-hidden bg-background">
+      {/* A 1080p window stays fitted. A shorter one scrolls so the launch action stays reachable. */}
+      <div className="relative min-h-[100dvh] bg-background [@media(min-height:920px)]:flex [@media(min-height:920px)]:h-[100dvh] [@media(min-height:920px)]:flex-col [@media(min-height:920px)]:overflow-hidden">
         <div
           className="pointer-events-none absolute inset-0 opacity-40"
           aria-hidden="true"
@@ -301,9 +302,12 @@ export default function BracketSetupPage() {
           }}
         />
         <Header />
-        <main id="main-content" className="relative flex flex-1 flex-col">
-          <div className="container flex min-h-0 flex-1 flex-col px-4 pb-4 pt-20 md:px-6 md:pb-5">
-            <div className="mx-auto flex w-full max-w-6xl min-h-0 flex-1 flex-col gap-3">
+        <main
+          id="main-content"
+          className="relative [@media(min-height:920px)]:flex [@media(min-height:920px)]:min-h-0 [@media(min-height:920px)]:flex-1 [@media(min-height:920px)]:flex-col"
+        >
+          <div className="container px-4 pb-4 pt-20 md:px-6 md:pb-5 [@media(min-height:920px)]:flex [@media(min-height:920px)]:min-h-0 [@media(min-height:920px)]:flex-1 [@media(min-height:920px)]:flex-col">
+            <div className="mx-auto flex w-full max-w-6xl flex-col gap-3 [@media(min-height:920px)]:min-h-0 [@media(min-height:920px)]:flex-1">
               <header className="shrink-0 space-y-2">
                 <Button
                   asChild
@@ -326,7 +330,7 @@ export default function BracketSetupPage() {
                 </div>
               </header>
 
-              <div className="flex min-h-0 flex-1 flex-col gap-6 lg:flex-row lg:gap-8">
+              <div className="flex flex-col gap-6 lg:flex-row lg:gap-8 [@media(min-height:920px)]:min-h-0 [@media(min-height:920px)]:flex-1">
                 <aside className="flex shrink-0 flex-col gap-4 lg:w-80">
                   <BracketHistory
                     brackets={brackets}
