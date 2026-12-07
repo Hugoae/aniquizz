@@ -9,8 +9,10 @@ import {
   normalizeAccountPrivacy,
   parseMatchReplayConfig,
   PROFILE_HISTORY_TAKE,
+  dailyCalendarDate,
   dailyTrackStates,
   summarizeDailyCareerFromAggregates,
+  visibleDailyStreak,
   toDailyHistoryEntry,
   EVOLVING_STEP_POINTS,
   type AchievementProgress,
@@ -21,6 +23,7 @@ import { friendsService } from '../friends/friendsService';
 import { redactPresence, unavailablePublicProfile } from './privacyRedaction';
 import { queryFinishedMatchCareer } from './profileMatchCareer';
 import { syncProfileAchievements } from './profileAchievements';
+import { isoDayFromDate } from '../daily/dailySnapshot';
 
 const PLAYABLE_SONGS_TTL_MS = 10 * 60 * 1000;
 let playableSongsCache: { count: number; at: number } | null = null;
@@ -160,6 +163,7 @@ const computeRichStats = async (userId: string, opts?: { includeHistory?: boolea
           currentStreak: true,
           longestStreak: true,
           perfectDays: true,
+          lastCompletionDate: true,
         },
       }),
       prisma.dailyAttempt.aggregate({
@@ -412,7 +416,13 @@ const computeRichStats = async (userId: string, opts?: { includeHistory?: boolea
         accuracy,
         dailyCompletions: dailyStats?.completions ?? 0,
         dailyWins: dailyStats?.wins ?? 0,
-        dailyStreak: dailyStats?.currentStreak ?? 0,
+        dailyStreak: visibleDailyStreak({
+          currentStreak: dailyStats?.currentStreak ?? 0,
+          lastCompletionDate: dailyStats?.lastCompletionDate
+            ? isoDayFromDate(dailyStats.lastCompletionDate)
+            : null,
+          today: dailyCalendarDate(new Date()),
+        }),
         dailyLongestStreak: dailyStats?.longestStreak ?? 0,
         dailyPerfectDays: dailyStats?.perfectDays ?? 0,
         dailyTotalCorrect: dailyCareer.dailyTotalCorrect,

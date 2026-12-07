@@ -11,6 +11,8 @@ export interface BracketLaneLevel {
   muted: boolean;
 }
 
+export type BracketLaneSide = 'left' | 'right';
+
 const applyLevel = (node: HTMLVideoElement, muted: boolean, volume: number): void => {
   node.muted = muted;
   node.volume = muted ? 0 : Math.min(1, Math.max(0, volume / 100));
@@ -24,29 +26,37 @@ const readClock = (node: HTMLVideoElement): BracketClipClock => ({
 /**
  * Each lane plays on its own, from the start through the end of the file.
  * Mute and volume stay on that lane, so one side can stay visible while the
- * other is the one you hear. Nothing loops.
+ * other is the one you hear. A lane the player adjusts keeps that level for
+ * the rest of the tournament. The site volume is only the starting point.
+ * Nothing loops.
  */
 export function useBracketExcerpt() {
   const nodes = useRef(new Map<number, HTMLVideoElement>());
   const cleanups = useRef(new Map<number, () => void>());
   const binders = useRef(new Map<number, (node: HTMLVideoElement | null) => void>());
   const scrubbing = useRef(new Set<number>());
+  const placement = useRef(new Map<number, BracketLaneSide>());
   const { audioVolume, audioMuted } = usePlayerPrefs();
-  const [overrides, setOverrides] = useState<Record<number, { volume?: number; muted?: boolean }>>(
-    {},
-  );
+  const [lanes, setLanes] = useState<{
+    left: BracketLaneLevel | null;
+    right: BracketLaneLevel | null;
+  }>({ left: null, right: null });
+  const [songLevels, setSongLevels] = useState<Record<number, BracketLaneLevel>>({});
   const [clocks, setClocks] = useState<Record<number, BracketClipClock>>({});
   const [playingIds, setPlayingIds] = useState<ReadonlySet<number>>(() => new Set());
 
+  const placeLane = useCallback((songId: number, side: BracketLaneSide): void => {
+    placement.current.set(songId, side);
+  }, []);
+
   const levelFor = useCallback(
     (songId: number): BracketLaneLevel => {
-      const over = overrides[songId];
-      return {
-        volume: over?.volume ?? audioVolume,
-        muted: over?.muted ?? audioMuted,
-      };
+      const side = placement.current.get(songId);
+      const lane = side ? lanes[side] : null;
+      if (lane) return lane;
+      return songLevels[songId] ?? { volume: audioVolume, muted: audioMuted };
     },
-    [audioMuted, audioVolume, overrides],
+    [audioMuted, audioVolume, lanes, songLevels],
   );
 
   const levelRef = useRef(levelFor);
@@ -180,23 +190,29 @@ export function useBracketExcerpt() {
     else scrubbing.current.delete(songId);
   }, []);
 
-  const setLaneVolume = useCallback((songId: number, volume: number): void => {
-    setOverrides((current) => ({
-      ...current,
-      [songId]: {
-        ...current[songId],
-        volume,
-        ...(volume > 0 ? { muted: false } : { muted: true }),
-      },
-    }));
+  const rememberLane = useCallback((songId: number, next: BracketLaneLevel): void => {
+    const side = placement.current.get(songId);
+    if (!side) {
+      setSongLevels((current) => ({ ...current, [songId]: next }));
+      return;
+    }
+    setLanes((current) => ({ ...current, [side]: next }));
   }, []);
 
-  const setLaneMuted = useCallback((songId: number, muted: boolean): void => {
-    setOverrides((current) => ({
-      ...current,
-      [songId]: { ...current[songId], muted },
-    }));
-  }, []);
+  const setLaneVolume = useCallback(
+    (songId: number, volume: number): void => {
+      rememberLane(songId, { volume, muted: volume === 0 });
+    },
+    [rememberLane],
+  );
+
+  const setLaneMuted = useCallback(
+    (songId: number, muted: boolean): void => {
+      const current = levelFor(songId);
+      rememberLane(songId, { volume: current.volume, muted });
+    },
+    [levelFor, rememberLane],
+  );
 
   useEffect(
     () => () => {
@@ -209,6 +225,7 @@ export function useBracketExcerpt() {
     clocks,
     playingIds,
     levelFor,
+    placeLane,
     bind,
     toggle,
     seek,

@@ -5,6 +5,7 @@ import { LogOut, Settings } from 'lucide-react';
 import { SeoHead } from '@/components/seo/SeoHead';
 import { PAGE_TITLES } from '@/lib/site';
 import { Button } from '@/components/ui/button';
+import { FullscreenButton } from '@/components/layout/FullscreenButton';
 import { ProfileButton } from '@/components/layout/ProfileButton';
 import { TestMatchMark } from '@/features/hub/components/config/TestMatchOption';
 import { useAuth } from '@/features/auth/context/AuthContext';
@@ -123,6 +124,7 @@ export function BracketMatchBar({
       </div>
 
       <div className="flex items-center gap-1">
+        <FullscreenButton />
         <Button
           type="button"
           variant="ghost"

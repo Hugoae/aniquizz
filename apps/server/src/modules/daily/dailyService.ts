@@ -5,6 +5,7 @@ import {
   assignDailyRanks,
   dailyCalendarDate,
   isLeaderboardHiddenUsername,
+  visibleDailyStreak,
   type DailyAttemptState,
   type DailyLeaderboardResponse,
   type DailyResultDto,
@@ -12,6 +13,7 @@ import {
   type DailyTodayResponse,
 } from '@aniquizz/shared';
 import { DailyHttpError } from './dailyErrors';
+import { isoDayFromDate } from './dailySnapshot';
 import { ensureTodayChallenge, loadChallengeByDate } from './dailyGenerator';
 import { publicToday, statusFromAttempt, toResultDto, type DailyRoundRow } from './dailyPayloads';
 import {
@@ -27,10 +29,15 @@ import { runDailyPlayer } from './dailyPlayerGate';
 const asState = (state: AttemptRecord['state']): DailyAttemptState =>
   state.toLowerCase() as DailyAttemptState;
 
-const streakDto = async (profileId: string): Promise<DailyStreakDto> => {
+const streakDto = async (profileId: string, today: string): Promise<DailyStreakDto> => {
   const row = await prisma.dailyPlayerStats.findUnique({ where: { profileId } });
+  const last = row?.lastCompletionDate ? isoDayFromDate(row.lastCompletionDate) : null;
   return {
-    current: row?.currentStreak ?? 0,
+    current: visibleDailyStreak({
+      currentStreak: row?.currentStreak ?? 0,
+      lastCompletionDate: last,
+      today,
+    }),
     longest: row?.longestStreak ?? 0,
     completions: row?.completions ?? 0,
     perfectDays: row?.perfectDays ?? 0,
@@ -41,7 +48,8 @@ const resultFor = async (
   attempt: AttemptRecord,
   streak?: DailyStreakDto,
 ): Promise<DailyResultDto> => {
-  const resolved = streak ?? (await streakDto(attempt.profileId));
+  const resolved =
+    streak ?? (await streakDto(attempt.profileId, isoDayFromDate(attempt.challenge.challengeDate)));
   return toResultDto({
     rounds: attempt.challenge.rounds as DailyRoundRow[],
     answers: attempt.answers,
@@ -203,7 +211,7 @@ async function getDailyTodayNow(
   const challengeDate = dailyCalendarDate(now);
   const [challenge, streak] = await Promise.all([
     ensureTodayChallenge(now),
-    profileId ? streakDto(profileId) : Promise.resolve(null),
+    profileId ? streakDto(profileId, challengeDate) : Promise.resolve(null),
   ]);
   const available = Boolean(challenge && challenge.status === 'READY');
   const base = publicToday({

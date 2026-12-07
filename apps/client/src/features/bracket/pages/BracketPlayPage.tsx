@@ -22,6 +22,7 @@ import { BracketDuelStage } from '@/features/bracket/components/BracketDuelStage
 import { BracketMatchShell } from '@/features/bracket/components/BracketMatchBar';
 import { useBracketDuelCue, type DuelCue } from '@/features/bracket/hooks/useBracketDuelCue';
 import { usePlayerPrefs } from '@/features/settings/context/PlayerPrefsContext';
+import { GlobalSettingsModal } from '@/features/settings/components/GlobalSettingsModal';
 import { cn } from '@/lib/utils';
 import { draftFromBracket, saveBracketSetupDraft } from '@/features/bracket/lib/bracketSetupDraft';
 import { BRACKET_SETUP_PATH, bracketPlayPath } from '@/features/bracket/lib/bracketPaths';
@@ -61,12 +62,18 @@ export default function BracketPlayPage() {
   const [busy, setBusy] = useState(false);
   const [finishingTest, setFinishingTest] = useState(false);
   const [leaveOpen, setLeaveOpen] = useState(false);
+  const [settingsOpen, setSettingsOpen] = useState(false);
   const [leaving, setLeaving] = useState(false);
   const leaveTimer = useRef<number | null>(null);
   const cancelCue = useRef<() => void>(() => {});
   const mounted = useRef(true);
   const player = useBracketExcerpt();
   const stopPlayback = player.stop;
+  const duel = state?.current;
+  if (duel) {
+    player.placeLane(duel.songA.id, 'left');
+    if (duel.songB) player.placeLane(duel.songB.id, 'right');
+  }
 
   useEffect(() => {
     let cancelled = false;
@@ -261,6 +268,7 @@ export default function BracketPlayPage() {
           </AlertDialogContent>
         </AlertDialog>
       </BracketMatchShell>
+      <GlobalSettingsModal open={settingsOpen} onOpenChange={setSettingsOpen} />
       {cue?.kind === 'undo' && cue.phase === 'stamp' ? <BracketCueStamp tone="undo" /> : null}
       {cue?.kind === 'random' && cue.phase === 'stamp' ? <BracketCueStamp tone="random" /> : null}
     </>

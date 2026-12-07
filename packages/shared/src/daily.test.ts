@@ -27,6 +27,7 @@ import {
   summarizeDailyCareer,
   summarizeDailyCareerFromAggregates,
   toDailyHistoryEntry,
+  visibleDailyStreak,
   zonedWallTimeToUtc,
 } from './daily';
 
@@ -257,6 +258,30 @@ describe('daily streak', () => {
         challengeDate: '2026-09-13',
       }),
     ).toEqual({ currentStreak: 3, longestStreak: 8 });
+  });
+
+  it('shows 0 once a gap exists, before the next quiz is finished', () => {
+    expect(
+      visibleDailyStreak({
+        currentStreak: 6,
+        lastCompletionDate: '2026-09-10',
+        today: '2026-09-13',
+      }),
+    ).toBe(0);
+    expect(
+      visibleDailyStreak({
+        currentStreak: 4,
+        lastCompletionDate: '2026-09-12',
+        today: '2026-09-13',
+      }),
+    ).toBe(4);
+    expect(
+      visibleDailyStreak({
+        currentStreak: 5,
+        lastCompletionDate: '2026-09-13',
+        today: '2026-09-13',
+      }),
+    ).toBe(5);
   });
 });
 

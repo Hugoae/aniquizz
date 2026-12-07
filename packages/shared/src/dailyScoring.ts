@@ -103,6 +103,23 @@ export function nextDailyStreak(input: {
   };
 }
 
+/**
+ * Streak to show before today's quiz is finished.
+ * The stored count stays until the next completion. A missed day already broke
+ * it, so the screen shows 0 instead of yesterday's number.
+ * Still alive when the last completion is today, or yesterday (today can extend it).
+ */
+export function visibleDailyStreak(input: {
+  currentStreak: number;
+  lastCompletionDate: string | null;
+  today: string;
+}): number {
+  if (input.currentStreak <= 0 || input.lastCompletionDate == null) return 0;
+  if (input.lastCompletionDate === input.today) return input.currentStreak;
+  if (addCalendarDays(input.lastCompletionDate, 1) === input.today) return input.currentStreak;
+  return 0;
+}
+
 export type DailyCareerSummary = {
   dailyTotalCorrect: number;
   dailyTotalResponseMs: number;

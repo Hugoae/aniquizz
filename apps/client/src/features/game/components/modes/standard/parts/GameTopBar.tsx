@@ -1,5 +1,6 @@
 import { LogOut, Pause, Play, Settings } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import { FullscreenButton } from '@/components/layout/FullscreenButton';
 import { ProfileButton } from '@/components/layout/ProfileButton';
 import { cn } from '@/lib/utils';
 import { useSettingsCopy } from '@/features/settings/copy/settingsCopy';
@@ -159,6 +160,7 @@ export function GameTopBar({
       </div>
 
       <div className="flex items-center gap-1">
+        <FullscreenButton />
         <Button
           variant="ghost"
           size="icon"
