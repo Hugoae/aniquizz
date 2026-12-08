@@ -3,9 +3,13 @@
 > Kept intentionally short (read on every onboarding). Detailed history is archived in
 > [`docs/progress-archive/`](./docs/progress-archive/). Roadmap lives in [`PLAN.md`](./PLAN.md).
 
-## Current phase: **26.10** · Library, song of the day, personal bracket · 2026-11-25
+## Closed: **26.10** · Library, song of the day, personal bracket · 2026-12-08
 
-The library browsing refresh moves here from 26.9. Song of the day stays hidden. The personal song bracket is on the Play menu. Footer `v26.10`, news id 13 dated 30 November 2026. No roadmap card. 26.9 stays in the tree, untagged.
+Closed in the documents. Not tagged. Footer stays `v26.10`, news id 13 stays dated 30 November 2026, and there is no roadmap card. Song of the day stays unmounted. The personal bracket on the Play menu is the shipped stage 1. No open phase. 26.9 stays in the tree, untagged.
+
+### Admin — daily match outcomes (2026-12-08)
+
+The parties-per-day chart now stacks finished, abandoned, and still-open matches. The window is the selected period, or the last 30 days when the period is all-time. A line states the share of opened matches that never reach the end screen. Parties jouées, duration, and the popular mode stay on finished matches only. The tops still count every started title.
 
 ### 1. Library browsing and listening (2026-11-25)
 
@@ -33,7 +37,7 @@ The setup screen follows the match configuration page: the same gradient shell, 
 
 **Checked.** Shared offer, bye, variety, and duel tests passed. The HTTP test created an 8-song catalogue draw, accepted a choice, ignored the repeated choice, rejected a stale one, undid it, shared it, and abandoned it. Server typecheck and the touched lint passed. The migration `20261125220000_song_bracket` is applied on the dev database. The restyled setup was opened signed in: the catalogue count, the draw action, and the abandon confirmation were on screen. The confirmation was cancelled, so the in-progress bracket was left as it was.
 
-**Next:** play through a real bracket in the browser, including a like, several franchises, and the English screen. Song of the day stays unmounted. Not tagged.
+**Closed.** The bracket stage 1 stays as shipped. Song of the day stays unmounted. Not tagged.
 
 ## Still untagged: **26.9** · Succès and English
 

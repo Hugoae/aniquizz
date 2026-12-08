@@ -1,4 +1,5 @@
 import { prisma, Prisma } from '@aniquizz/database';
+import { fillMatchOutcomes, outcomeDayKeys, outcomeWindowStart } from './matchOutcomeDays';
 
 /**
  * Community + game-activity aggregates for the admin stats panel.
@@ -100,7 +101,7 @@ export interface StatsOverview {
     }[];
     topDifficulty: { difficulty: string; count: number } | null;
     modes: { mode: string; count: number }[];
-    perDay: { date: string; count: number }[];
+    perDay: { date: string; finished: number; abandoned: number; inProgress: number }[];
   };
 }
 
@@ -203,9 +204,10 @@ export const getStatsOverview = async (periodDays: number | null): Promise<Stats
   const discoveredSongs = Number(discoveredRow?.total ?? 0);
   const playableSongs = catalogue.completed;
 
-  // Matches in the selected period (drives per-day chart, avg duration, modes).
+  // Finished matches in the selected period (avg duration and popular mode).
   // All-time: sample the most recent 5000 matches to stay bounded.
-  // Finished matches only. A quit still leaves rounds for the tops, but it is not a played match.
+  // A quit still leaves rounds for the tops, but it is not a played match.
+  // The daily chart counts every status in SQL, outside this sample.
   const periodMatches = await prisma.match.findMany({
     where: { status: 'FINISHED', ...matchPeriodWhere },
     select: { mode: true, startedAt: true, endedAt: true, status: true },
@@ -214,25 +216,31 @@ export const getStatsOverview = async (periodDays: number | null): Promise<Stats
   });
 
   // Per-day buckets (oldest → newest). All-time falls back to a 30-day window.
+  // Outcomes are counted in SQL for that window. The finished sample above still
+  // drives duration and mode, and stays capped.
   const chartDays = periodDays ?? 30;
-  const perDayMap = new Map<string, number>();
-  for (let i = chartDays - 1; i >= 0; i -= 1) {
-    const day = new Date(now - i * 86_400_000).toISOString().slice(0, 10);
-    perDayMap.set(day, 0);
-  }
+  const dayKeys = outcomeDayKeys(now, chartDays);
+  const outcomeRows = await prisma.$queryRaw<
+    Array<{ date: string; status: string; count: number }>
+  >`
+    SELECT to_char(m."startedAt" AT TIME ZONE 'UTC', 'YYYY-MM-DD') AS date,
+           m.status::text AS status,
+           COUNT(*)::int AS count
+    FROM "Match" m
+    WHERE m."startedAt" >= ${outcomeWindowStart(dayKeys)}
+    GROUP BY 1, 2
+  `;
+  const perDay = fillMatchOutcomes(dayKeys, outcomeRows);
   let durationSum = 0;
   let durationCount = 0;
   const modeMap = new Map<string, number>();
   for (const m of periodMatches) {
-    const day = m.startedAt.toISOString().slice(0, 10);
-    if (perDayMap.has(day)) perDayMap.set(day, (perDayMap.get(day) ?? 0) + 1);
     if (m.endedAt) {
       durationSum += (m.endedAt.getTime() - m.startedAt.getTime()) / 1000;
       durationCount += 1;
     }
     modeMap.set(m.mode, (modeMap.get(m.mode) ?? 0) + 1);
   }
-  const perDay = [...perDayMap.entries()].map(([date, count]) => ({ date, count }));
   const avgMatchDurationSec = durationCount ? Math.round(durationSum / durationCount) : 0;
   const modes = [...modeMap.entries()]
     .map(([mode, count]) => ({ mode, count }))

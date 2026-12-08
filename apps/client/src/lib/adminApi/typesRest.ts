@@ -84,7 +84,7 @@ export interface StatsOverview {
     }[];
     topDifficulty: { difficulty: string; count: number } | null;
     modes: { mode: string; count: number }[];
-    perDay: { date: string; count: number }[];
+    perDay: { date: string; finished: number; abandoned: number; inProgress: number }[];
   };
 }
 
